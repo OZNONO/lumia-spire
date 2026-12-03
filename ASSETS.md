@@ -1,10 +1,23 @@
 # LUMIA SPIRE 에셋과 참고 자료
 
-이터널 리턴 세계관을 바탕으로 한 비공식 비상업용 로컬 팬게임입니다. Eternal Return 관련 원본 캐릭터와 아이콘은 © Nimble Neuron 및 각 권리자에 귀속됩니다. 공개 배포에 필요한 권리는 별도로 확인해야 합니다. [공식 팬키트](https://playeternalreturn.com/fankit), [Nimble Neuron IP 사용 정책](https://support.playeternalreturn.com/hc/ko/articles/63456926675865).
+이터널 리턴 세계관을 바탕으로 한 비공식 비상업용 팬게임입니다. Eternal Return 관련 캐릭터와 원본 아이콘은 © Nimble Neuron 및 각 권리자에 귀속됩니다. [공식 팬키트](https://playeternalreturn.com/fankit), [Nimble Neuron IP 사용 정책](https://support.playeternalreturn.com/hc/ko/articles/63456926675865).
+
+## 공개 배포 확인
+
+- 2026년 10월 29일 시행 정책은 팬키트를 제한적·비독점적으로 사용할 수 있도록 하며, 자체 창작과 비공식 표기를 요구합니다. 정책의 플랫폼 항목은 열거되지 않은 플랫폼의 사용 범위를 회사와 확인하도록 안내합니다. GitHub Pages에서 비상업 팬게임과 팬키트 아이콘을 제공할 수 있는 범위는 확인이 필요합니다. [최신 IP 사용 정책](https://support.playeternalreturn.com/hc/en-us/articles/63456926675865-Nimble-Neuron-IP-Usage-Policy-October-22nd-2026)
+- 로컬 기준 태그 `v0.3.0`에는 DAK.GG 경유의 원본 전투 결과 초상 4종과 공식 패치노트에서 가져온 소비품 PNG 2종이 들어 있습니다. v0.4.0은 그 초상과 사용 중인 소비품 PNG를 교체했습니다. 첫 공개 시점의 파일뿐 아니라 공개 Git 이력에 남는 이전 버전도 검토합니다. 팬키트와 별개인 과거 원본의 재배포가 확인되지 않으면 로컬 기준 태그를 보존한 상태에서 공개용 기록을 준비합니다.
+- 공식 팬키트, 패치노트, 도감의 접근 범위와 재배포 범위는 각각 확인합니다. 글꼴은 `art/fonts/`의 SIL OFL 1.1 사본을 함께 제공합니다. 모든 런타임 이미지는 로컬 파일을 사용합니다.
+
+## v0.4.0 아이템과 삽화
+
+- `src/items.js`는 원작 13.2.0 공개 도감에서 확인한 46개 고유 아이템 코드, 한국어·영어 이름, 등급, 분류, 주요 능력치, 확인한 고유 효과와 직접 조합 재료의 스냅샷입니다. 카드 게임의 효과와 유물 등급은 게임 데이터에 따로 정의했습니다. 대표 예는 `203503` 오토-암즈, `301305` 성수, `301324` 구급상자, `401403` 포스 코어입니다. 공식 패치노트와 개발자 자료를 함께 대조했습니다. [공식 아이템 데이터 모델](https://developer.eternalreturn.io/static/media/OpenAPI_EN_20261119.html), [공식 소비품 패치노트](https://playeternalreturn.com/posts/news/2132?hl=ko-KR), [공식 조합 패치노트](https://playeternalreturn.com/posts/news/2364?hl=ko-KR), [공개 도감의 성수 항목](https://dak.gg/er/items/301305)
+- `art/icons/er-{코드}.png` 41개는 공식 팬키트의 `02. Ingame_Image` 아래 장비·무기·소비품·재료 폴더에서 이름을 확인해 가져왔습니다. 원작 도감에서는 이름과 아이템 정보를 대조했습니다. 바브드 블로섬, 호크 아이, 문스톤, 가시 발판, 전술 강화 모듈은 해당 아이콘을 확인하지 못해 게임 내 도형 기호를 사용합니다. [공식 팬키트](https://playeternalreturn.com/fankit)
+- `art/jackie.webp`, `art/katja.webp`, `art/hyunwoo.webp`, `art/yuki.webp`는 게임용으로 새로 제작한 전신 일러스트입니다. 재키의 작업복, 카티야의 겨울 코트, 현우의 후드, 유키의 남색 겉옷을 묘사한 2×2 투명 아틀라스에서 분리했습니다. 다른 게임의 이미지를 생성 입력으로 사용하지 않았습니다.
+- `art/cards/k-*.webp` 12종은 렌즈, 코트, 조준 위치, 장비와 조명 등을 소재로 한 별도 생성 아틀라스에서 분리했습니다. 카티야의 잿빛 사신, 조준 사격, 접근 금지, 정밀 조준은 원작에서 출발해 선택 버리기, 사격 준비와 관통을 쓰는 카드 규칙으로 재해석했습니다. [카티야 공식 출시 패치노트](https://playeternalreturn.com/posts/news/1765?hl=ko-KR)
 
 ## 기존 eternal-ascent에서 재사용
 
-- `art/jackie.webp`와 `art/hyunwoo.webp`. 출처는 DAK.GG가 제공한 13.2.0 전투 결과 초상입니다. [재키 원본](https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Jackie_S000.png), [현우 원본](https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Hyunwoo_S000.png).
+- `v0.3.0`의 `art/jackie.webp`와 `art/hyunwoo.webp` 출처는 DAK.GG가 제공한 13.2.0 전투 결과 초상입니다. [재키 원본](https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Jackie_S000.png), [현우 원본](https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Hyunwoo_S000.png).
 - `art/icons/`의 재키 스킬, 무기군, 특수 재료 아이콘. 기존 기록에 명시된 공식 팬키트 파일입니다. 이 버전의 일부 장비와 소비품에는 공용 기호나 무기군 아이콘을 사용했습니다. [기존 에셋 기록](art/credits.txt).
 - `art/school.webp`, `hospital.webp`, `alley.webp`, `factory.webp`, `forest.webp`, `port.webp`. 기존 프로젝트의 ImageGen 배경 아틀라스를 지역별로 분리했습니다.
 - 기존 전투 UI의 문맥 툴팁 배치 방식을 가져와 새 카드, 상태 효과, 대상 지정 UI에 맞게 적용했습니다.
@@ -55,9 +68,9 @@
 ## 2장 확장
 
 - 재키 카드 제목에는 Gmarket Sans Bold, 본문과 메뉴에는 Pretendard Variable, 전투 수치에는 Rajdhani Bold를 사용합니다. 글꼴과 SIL OFL 1.1 사본은 `art/fonts/`에 동봉했습니다. [Gmarket 서체](https://corp.gmarket.com/fonts/), [Pretendard 1.3.9](https://github.com/orioncactus/pretendard/tree/v1.3.9), [Rajdhani](https://github.com/google/fonts/tree/main/ofl/rajdhani).
-- 구급상자와 컴뱃 에피네프린은 원작 패치노트의 아이콘을 로컬 PNG로 사용합니다. 기존 프로젝트에서 옮겨 온 특수 재료 팬키트 아이콘은 제작 UI에도 사용합니다. [이터널 리턴 1.29 패치노트](https://playeternalreturn.com/posts/news/2132?hl=ko-KR), [이터널 리턴 공식 팬키트](https://playeternalreturn.com/fankit).
+- `v0.3.0`은 구급상자와 컴뱃 에피네프린의 패치노트 아이콘을 사용했습니다. 특수 재료 아이콘은 기존 프로젝트에서 옮겨 온 팬키트 자산입니다. [이터널 리턴 1.29 패치노트](https://playeternalreturn.com/posts/news/2132?hl=ko-KR), [이터널 리턴 공식 팬키트](https://playeternalreturn.com/fankit).
 - 오메가, 특수 재료, 제작 장비는 공식 자료를 참고해 카드 전투에 맞게 재설계했습니다. [이터널 리턴 8.0 패치노트](https://playeternalreturn.com/posts/news/2827?hl=ko-KR), [이터널 리턴 1.15 아이템 패치노트](https://playeternalreturn.com/posts/news/1728?hl=ko-KR), [이터널 리턴 10.0 아이템 패치노트](https://playeternalreturn.com/posts/news/3306?hl=ko-KR).
-- 카티야와 유키의 초상은 기존 eternal-ascent 프로젝트에 제공된 DAK.GG 자산을 사용합니다. [카티야 원본](https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Katja_S000.png), [유키 원본](https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Yuki_S000.png).
+- `v0.3.0`의 카티야와 유키 초상은 기존 eternal-ascent 프로젝트에서 사용한 DAK.GG 경유 자산입니다. [카티야 원본](https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Katja_S000.png), [유키 원본](https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Yuki_S000.png).
 
 ### 2장 생성 에셋
 
