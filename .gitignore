@@ -1,0 +1,17 @@
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+*.log
+*.tmp
+*.local
+*.pem
+*.key
+node_modules/
+coverage/
+playwright-report/
+test-results/
+.cache/
+qa-output/

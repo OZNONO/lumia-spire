@@ -1,0 +1,21 @@
+이터널 리턴 실험체 일러스트 © Nimble Neuron 및 각 권리자.
+DAK.GG 게임 에셋 13.2.0의 기본 스킨 전투 결과 초상을 WebP로 변환했습니다.
+
+현우    https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Hyunwoo_S000.png
+카티야  https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Katja_S000.png
+띠아    https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Tia_S000.png
+유키    https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Yuki_S000.png
+재키    https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Jackie_S000.png
+엘레나  https://cdn.dak.gg/assets/er/game-assets/13.2.0/CharResult_Elena_S000.png
+
+전장 배경 art/arena-atlas.png — 이 프로토타입용 ImageGen 생성 이미지.
+학교, 병원, 골목길, 공장, 숲, 항구 순으로 배치. 원작 자료를 입력 이미지로 사용하지 않았습니다.
+생성 지시 — East Asian school courtyard, hospital reception, rainy alley, factory interior, forest clearing, container port. Six equally sized panels, eye-level staging, empty foreground, subdued slate green and blue.
+art/icons의 스킬, 무기군, 특수 재료 아이콘 © Nimble Neuron 및 각 권리자.
+공식 팬키트 Character → 캐릭터명 → Skill Icon, Ingame_Image → Weapons → Weapon Group.
+특수 재료는 Ingame_Image → Material의 057. Tree of Life.png, 058. Meteorite.png, 059. Mithril.png, 060. VF Blood Sample.png, 061. Force Core.png.
+https://playeternalreturn.com/fankit
+토큰·보조 스킬·장비 아이콘 — 이 프로토타입용 SVG (arena.js).
+검토한 공식 자료
+https://playeternalreturn.com/posts/news/1812?hl=ko-KR
+https://support.playeternalreturn.com/hc/ko/articles/63456926675865
