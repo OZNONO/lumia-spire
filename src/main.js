@@ -13,71 +13,38 @@
     speed=localStorage.getItem(settingsKey) || speed;
   } catch {}
   let r=R.load(),mode='title',aim=null,modalState=null,locked=false,saveError=false;
-  let drag=null,tipAnchor=null,lab=null, suppressClick=false;
+  let drag=null,tipAnchor=null,lab=null,selected='jackie',suppressClick=false;
   const lockInput=()=>locked||dialog.open;
 
   function persist() {
     saveError=!R.save(r);
   }
   function render() {
-    const before=game.querySelector('.hand-window');
-    const scroll=before?.scrollLeft;
     hideTip();
-    game.innerHTML=V.render(r,mode,r?.test?R.load():r,aim,saveError);
-    const track=game.querySelector('.hand-window');
-    if (!track) return;
+    game.innerHTML=V.render(r,mode,r?.test?R.load():r,aim,saveError,selected);
     layoutHand();
-    if (before?.dataset.round===track.dataset.round) track.scrollLeft=scroll;
-    if (aim?.kind==='card') revealCard(cardSource(aim.value));
-    track.addEventListener('scroll',syncHand,{passive:true});
-    track.addEventListener('wheel',e=>{
-      if (Math.abs(e.deltaX)>=Math.abs(e.deltaY)||track.scrollWidth<=track.clientWidth+1) return;
-      const speed=e.deltaMode===1?18:1;
-      const end=track.scrollWidth-track.clientWidth;
-      if ((e.deltaY<0&&track.scrollLeft<=1)||(e.deltaY>0&&track.scrollLeft>=end-1)) return;
-      e.preventDefault();
-      track.scrollLeft+=e.deltaY*speed;
-    },{passive:false});
-    syncHand();
   }
   function layoutHand() {
-    const track=game.querySelector('.hand-window');
-    const hand=track?.firstElementChild, card=hand?.querySelector('.card');
-    if (!card) {
-      if (track) track.style.width='';
-      return;
-    }
-    const style=getComputedStyle(hand);
-    const padding=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
-    const gap=parseFloat(style.columnGap);
-    const width=parseFloat(getComputedStyle(card).width);
-    const available=track.parentElement.clientWidth;
-    const slots=Math.max(1,Math.floor((available-padding+gap)/(width+gap)));
-    const count=Math.min(hand.childElementCount,slots);
-    track.style.width=Math.ceil(count*width+(count-1)*gap+padding)+'px';
-  }
-  function syncHand() {
-    const track=game.querySelector('.hand-window'), nav=game.querySelector('.hand-nav');
-    if (!track || !nav) return;
-    const end=track.scrollWidth-track.clientWidth;
-    nav.hidden=end<=2;
-    nav.firstElementChild.disabled=track.scrollLeft<=1;
-    nav.lastElementChild.disabled=track.scrollLeft>=end-1;
-  }
-  function revealCard(node) {
-    const track=node?.closest('.hand-window');
-    if (!track) return;
-    const card=node.getBoundingClientRect(), frame=track.getBoundingClientRect();
-    if (card.right>frame.right-8) track.scrollLeft+=card.right-frame.right+9;
-    if (card.left<frame.left+8) track.scrollLeft-=frame.left-card.left+9;
-  }
-  function pageHand(n) {
-    const track=game.querySelector('.hand-window');
-    const card=track?.querySelector('.card');
+    const hand=game.querySelector('.hand');
+    const cards=hand?.children;
+    const card=hand?.querySelector('.card');
     if (!card) return;
-    const span=parseFloat(getComputedStyle(card).width)+parseFloat(getComputedStyle(track.firstElementChild).columnGap);
-    const perPage=Math.max(1,Math.floor(track.clientWidth/span)-1);
-    track.scrollBy({left:n*span*perPage,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    const width=card.offsetWidth;
+    const available=hand.clientWidth-18;
+    const total=cards.length;
+    const gap=Math.min(10,(available-width)/Math.max(1,total-1)-width);
+    const step=width+gap;
+    const origin=(hand.clientWidth-width-(total-1)*step)/2;
+    hand.classList.toggle('compressed',gap<-22);
+    hand.classList.toggle('very-compressed',step<72);
+    for (const [i,slot] of Array.from(cards).entries()) {
+      const center=i-(total-1)/2;
+      const fan=total>=8?Math.abs(center)*1.6:0;
+      slot.style.setProperty('--x',origin+i*step+'px');
+      slot.style.setProperty('--hit',i===total-1?width+'px':Math.min(step,width)+'px');
+      slot.style.setProperty('--fan',fan+'px');
+      slot.style.setProperty('--tilt',total>=8?center*.95+'deg':'0deg');
+    }
   }
   function previewTarget(uid) {
     if (!r?.battle||locked) return;
@@ -123,14 +90,15 @@
   const collection=list=>list.length ?
     `<div class="card-grid">${list.map(v=>cardHTML(v)).join('')}</div>` : '<p class="empty-state">표시할 카드가 없습니다.</p>';
   const sorted=list=>list.slice().sort((a,b)=>C.card(a).name.localeCompare(C.card(b).name,'ko')||a.key-b.key);
-  function inspectDeck(catalog=false,tag='all') {
-    modalState={type:'deckList',catalog};
-    const all=Object.keys(D.cards).map((id,key)=>({id,key,up:false}));
+  function inspectDeck(catalog=false,tag='all',owner=r?.character||selected) {
+    modalState={type:'deckList',catalog,owner};
+    const all=R.cardPool({character:owner}).map(({id},key)=>({id,key,up:false}));
     const list=catalog ? all : r?.deck||[];
     const labels=LS.cardView.tags;
     const supported=new Set(list.flatMap(v=>LS.cardView.buildTags(C.card(v))));
     const filtered=tag==='all'?list:list.filter(v=>LS.cardView.buildTags(C.card(v)).includes(tag));
-    show(catalog?'재키 카드 도감':'현재 덱',`<div class="dialog-toolbar deck-tools"><b>${filtered.length} / ${list.length}장</b>
+    show(catalog?D.characters[owner].name+' 카드 도감':'현재 덱',`<div class="dialog-toolbar deck-tools"><b>${filtered.length} / ${list.length}장</b>
+      ${catalog?Object.entries(D.characters).map(([id,c])=>btn(c.name,'catalogOwner',id,{pressed:owner===id})).join(''):''}
       ${btn(catalog?'현재 덱':'카드 도감',catalog?'deck':'catalog',undefined,{icon:'book',disabled:catalog&&!r})}</div>
       <div class="deck-filters" aria-label="빌드 태그">${[['all','전체'],...Object.entries(labels).filter(([key])=>supported.has(key))].map(([key,label])=>
         btn(label,'deckTag',key,{pressed:key===tag,cls:'small'})).join('')}</div>${collection(sorted(filtered))}`,'wide');
@@ -143,8 +111,8 @@
       ${id==='deck'?'<p class="dialog-copy">카드는 이름순으로 표시합니다.</p>':''}${collection(id==='deck'?sorted(list):list.slice().reverse())}`,'wide');
   }
   function gearBook() {
-    show('패시브 및 장비',`<div class="passive-note">${icon('bleed')} ${V.passive}</div><div class="owned-grid">${r.relics.length?
-      r.relics.map(id=>{const d=D.relics[id];return `<article class="owned tier-${d.tier}"><span class="loot-icon">${V.itemArt(d.art)}</span><div><b>${d.name}</b><small>${D.tiers[d.tier]} · ${d.description}</small></div></article>`;}).join(''):
+    show('패시브 및 장비',`<div class="passive-note">${icon(R.character(r).glyph)} ${V.passive(r)}</div><div class="owned-grid">${r.relics.length?
+      r.relics.map(id=>{const d=D.relics[id];return `<article class="owned tier-${d.tier}" tabindex="0" ${V.gearTip(d)}><span class="loot-icon">${V.lootArt(d)}</span><div><b>${d.name}</b><small>${D.tiers[d.tier]} · ${d.description}</small></div></article>`;}).join(''):
       '<p class="empty-state">보유한 장비가 없습니다.</p>'}</div>`);
   }
   function materials(forge=false) {
@@ -158,14 +126,46 @@
       ${forge?`<div class="options forge-offers">${recipes||'<p>재료를 획득하면 제작할 수 있는 유물이 표시됩니다.</p>'}</div>`:
       '<p>보급 상자, 정예 전투, 이벤트에서 얻을 수 있습니다. 상점의 유물 제작이나 일부 이벤트 거래에 사용합니다.</p>'}`);
   }
-  function settings() {
+  function settings(message='',hasError=false) {
     const options=[['normal','기본'],['fast','빠르게'],['skip','연출 생략']];
+    const saved=r&&!r.test?r:R.load();
     show('설정',`<section class="settings-row"><h3>전투 연출</h3><div class="setting-controls">${options.map(([id,label])=>
       btn(label,'speed',id,{pressed:speed===id,cls:speed===id?'primary':''})).join('')}</div></section>
       <section class="settings-row"><h3>조작</h3><div class="help-keys"><dl><dt>손패 카드 선택</dt><dd><kbd>1</kbd>–<kbd>0</kbd></dd>
       <dt>턴 종료</dt><dd><kbd>Space</kbd></dd><dt>대상 선택 취소 · 창 닫기</dt><dd><kbd>Esc</kbd></dd></dl>
       <p>카드를 적 위로 끌어 놓거나, 카드를 고른 뒤 대상을 클릭하세요.</p></div></section>
+      <section class="settings-row"><h3>저장 데이터</h3><p>${D.version} · 저장 형식 v${LS.saves.version}</p>
+      <div class="setting-controls">${btn('JSON 내보내기','saveExport',undefined,{icon:'deck',disabled:!saved})}
+      ${btn('JSON 가져오기','savePick',undefined,{icon:'shuffle'})}<input id="save-file" type="file" accept=".json,application/json" hidden></div>
+      <p>파일로 내보내면 다른 브라우저에서도 이어서 플레이할 수 있습니다.</p>
+      ${message?`<p class="save-message ${hasError?'warn':''}" role="status">${safe(message)}</p>`:''}</section>
       <div class="settings-actions">${btn('카드 도감','catalog',undefined,{icon:'book'})}${mode?'':btn('타이틀로','home',undefined,{icon:'brand'})}</div>`,'settings-dialog');
+  }
+  function exportSave() {
+    const saved=r&&!r.test?r:R.load();
+    if(!saved) return;
+    const url=URL.createObjectURL(new Blob([LS.saves.encode(saved)],{type:'application/json'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='lumia-spire-'+saved.character+'.json';
+    link.click();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function inspectImport(input) {
+    const file=input.files[0];
+    if(!file) return;
+    try {
+      if(file.size>LS.saves.maxBytes) throw new Error('저장 파일이 너무 큽니다.');
+      const imported=LS.saves.decode(await file.text());
+      if(!input.isConnected||!dialog.open) return;
+      const overwrite=LS.saves.exists()||!!(r&&!r.test);
+      modalState={type:'importSave',imported};
+      show('저장 데이터 가져오기',`<p>${R.character(imported).name} · ${imported.act}장 · 시드 ${safe(imported.seed)}</p>
+        <p>${overwrite?'가져오면 현재 브라우저에 저장된 회차를 덮어씁니다.':'이 회차를 현재 브라우저에 저장합니다.'}</p>
+        <div class="settings-actions">${btn('취소','settings')}${btn(overwrite?'덮어쓰기':'가져오기','saveConfirm',undefined,{cls:'primary'})}</div>`);
+    } catch(e) {
+      if(input.isConnected&&dialog.open) settings(e.message||'저장 파일을 읽지 못했습니다.',true);
+    }
   }
   function credits() {
     show('만든 사람과 출처',`<p>루미아 스파이어는 이터널 리턴의 세계관을 바탕으로 만든 비공식 팬게임입니다.</p>
@@ -416,7 +416,7 @@
     const choice=C.choose(c,instance);
     if (choice?.cards.length>1) {
       modalState={type:'combatChoice',key,uid};
-      show(choice.op==='burn'?'소멸할 손패 카드':'회수할 버린 카드',`<div class="card-grid">
+      show({burn:'소멸할 손패 카드',toss:'버릴 손패 카드',recover:'회수할 버린 카드'}[choice.op],`<div class="card-grid">
         ${choice.cards.map(v=>cardHTML(v,{action:'combatChoice'})).join('')}</div>`,'wide');
       return;
     }
@@ -430,8 +430,8 @@
     } else {
       const unit=C.active(r.battle).find(u=>u.uid===uid);
       if (unit) {
-        const data=D.enemies[unit.id], next=C.forecast(r)[uid]||C.intent(r.battle,unit);
-        show(data.name,`<p>${data.description}</p><p><strong>${next.name}</strong></p><p>${next.parts.join(' ')}</p>`);
+        const data=C.enemyData(r.battle,unit.id), next=C.forecast(r)[uid]||C.intent(r.battle,unit);
+        show(data.name,`<p>${safe(data.description)}</p><p><strong>${safe(next.name)}</strong></p><p>${safe(next.parts.join(' '))}</p>`);
       }
     }
   }
@@ -457,21 +457,46 @@
     switch(action) {
       case 'close': close(); return;
       case 'select': close(); mode='select'; aim=null; render(); return;
+      case 'pickCharacter': {
+        if(!D.characters[value]) return;
+        const seed=game.querySelector('#seed')?.value;
+        selected=value;
+        render();
+        if(seed) game.querySelector('#seed').value=seed;
+        game.querySelector('[data-action="pickCharacter"][aria-pressed="true"]')?.focus();
+        return;
+      }
       case 'home':
         close(); if (r?.test) r=R.load();
         mode='title'; aim=null; render(); return;
       case 'continue': if (r) { mode=null; render(); } return;
       case 'start':
-        r=R.makeRun(document.querySelector('#seed').value);
+        r=R.makeRun(document.querySelector('#seed').value,null,selected);
         mode=null; aim=null; commit(); return;
       case 'settings': settings(); return;
+      case 'saveExport': exportSave(); return;
+      case 'savePick': dialog.querySelector('#save-file')?.click(); return;
+      case 'saveConfirm': {
+        if(modalState?.type!=='importSave') return;
+        const imported=modalState.imported;
+        if(!R.save(imported)) { settings('브라우저에 저장하지 못했습니다.',true); return; }
+        r=imported;
+        aim=null;
+        mode='title';
+        saveError=false;
+        modalState=null;
+        render();
+        settings('회차를 가져왔습니다. 타이틀의 이어하기에서 계속할 수 있습니다.');
+        return;
+      }
       case 'speed':
         speed=value; try { localStorage.setItem(settingsKey,speed); } catch {}
         settings(); return;
       case 'credits': credits(); return;
       case 'catalog': inspectDeck(true); return;
+      case 'catalogOwner': if(D.characters[value]) inspectDeck(true,'all',value); return;
       case 'deck': inspectDeck(); return;
-      case 'deckTag': if (modalState?.type==='deckList') inspectDeck(modalState.catalog,value); return;
+      case 'deckTag': if (modalState?.type==='deckList') inspectDeck(modalState.catalog,value,modalState.owner); return;
       case 'gear': gearBook(); return;
       case 'materials': materials(); return;
       case 'forge': materials(true); return;
@@ -487,7 +512,6 @@
       case 'log': show('전투 기록',`<ol class="combat-log">${r.battle.log.slice().reverse().map(s=>`<li>${safe(s)}</li>`).join('')}</ol>`); return;
       case 'pile': inspectPile(value); return;
       case 'node': if (R.go(r,value)) { aim=null; commit(); deal(); } return;
-      case 'handPage': pageHand(n); return;
       case 'play': queueCard(n,node); return;
       case 'target': clickTarget(value); return;
       case 'item': useItem(n); return;
@@ -524,7 +548,7 @@
       case 'restHeal': {
         if (r.scene.done) return;
         const old=r.hp;
-        R.healRun(r,Math.floor(r.maxHp*.3)); R.runHook(r,'rest');
+        R.healRun(r,Math.floor(r.maxHp*D.balance.restHeal)); R.runHook(r,'rest');
         r.scene={done:true,message:'체력 '+(r.hp-old)+' 회복'}; commit(r.scene.message); return;
       }
       case 'restUpgrade': if (!r.scene.done) openDeckAction('upgrade','rest'); return;
@@ -558,6 +582,7 @@
         R.leave(r); commit(); return;
       case 'leave':
         if (r.screen==='rest'&&!r.scene.done) return;
+        if (r.screen==='supply'&&r.campaign===2&&!r.scene.opened) return;
         R.leave(r); commit(); return;
       case 'lab': labView(); return;
       case 'labPreset': {
@@ -588,11 +613,14 @@
 
   document.addEventListener('click',e=>{
     if(suppressClick&&e.detail>0) {suppressClick=false;e.preventDefault();return;}
-    const b=e.target.closest('[data-action]');
+    const b=e.target.closest('[data-action]')||e.target.closest('.hand-slot')?.firstElementChild;
     if (!b || b.disabled || b.getAttribute('aria-disabled')==='true') return;
     handle(b.dataset.action,b.dataset.value,b);
   });
-  dialog.addEventListener('change',e=>{ if (e.target.id==='lab-enemy') lab.encounter=e.target.value; });
+  dialog.addEventListener('change',e=>{
+    if(e.target.id==='lab-enemy') lab.encounter=e.target.value;
+    if(e.target.id==='save-file') inspectImport(e.target);
+  });
   document.addEventListener('keydown',e=>{
     if (e.repeat||e.altKey||e.ctrlKey||e.metaKey||lockInput()||e.target.matches('input,select,textarea')) return;
     if (mode||r.screen!=='combat') return;
@@ -602,14 +630,14 @@
     }
     if (/^[0-9]$/.test(e.key)) {
       const index=(Number(e.key)+9)%10, v=r.battle.hand[index];
-      if (v) { e.preventDefault(); revealCard(cardSource(v.key)); queueCard(v.key); }
+      if (v) { e.preventDefault(); queueCard(v.key); }
     }
   });
   document.addEventListener('pointerdown',e=>{
     if(e.button!==0) return;
     suppressClick=false;
-    const node=e.target.closest('[data-hand]:not(.unusable)');
-    if(!node||lockInput()||!r?.battle) return;
+    const node=e.target.closest('[data-hand]')||e.target.closest('.hand-slot')?.firstElementChild;
+    if(!node||node.classList.contains('unusable')||lockInput()||!r?.battle) return;
     const key=Number(node.dataset.value),instance=r.battle.hand.find(v=>v.key===key);
     if(!instance) return;
     const v=C.card(instance);
@@ -636,6 +664,12 @@
       drag.line.className='cast-link';
       drag.line.setAttribute('aria-hidden','true');
       game.append(drag.line);
+      drag.ghost=drag.node.cloneNode(true);
+      drag.ghost.className+=' cast-card';
+      drag.ghost.removeAttribute('data-action');
+      drag.ghost.setAttribute('aria-hidden','true');
+      drag.ghost.tabIndex=-1;
+      game.append(drag.ghost);
     }
     const drop=validDrop(e),uid=drop?.dataset.unit;
     if(drop!==drag.hover) {
@@ -645,6 +679,7 @@
       previewTarget(drag.zone==='enemy'?uid:undefined);
     }
     Object.assign(drag.line.style,{left:drag.x+'px',top:drag.y+'px',width:Math.hypot(dx,dy)+'px',rotate:Math.atan2(dy,dx)+'rad'});
+    Object.assign(drag.ghost.style,{left:Math.min(innerWidth-65,Math.max(65,e.clientX))+'px',top:Math.min(innerHeight-50,e.clientY+14)+'px'});
     drag.line.classList.toggle('valid',!!drop);
   });
   document.addEventListener('pointerup',e=>{
@@ -660,6 +695,7 @@
   });
   function resetDrag() {
     drag?.line?.remove();
+    drag?.ghost?.remove();
     drag?.hover?.classList.remove('drop-hot');
     drag?.node.classList.remove('dragged-card');
     if(drag?.node.hasPointerCapture(drag.pointer)) drag.node.releasePointerCapture(drag.pointer);
@@ -687,7 +723,6 @@
   });
   game.addEventListener('focusin',e=>{
     if (e.target.dataset.target) previewTarget(e.target.dataset.target);
-    else if (e.target.matches('[data-hand]')) revealCard(e.target);
   });
   game.addEventListener('focusout',e=>{ if(e.target.dataset.target) previewTarget(); });
   function inspectRoute(node,enabled) {
@@ -741,11 +776,20 @@
     tooltip.style.left=Math.max(gap,Math.min(innerWidth-w-gap,x))+'px';
     tooltip.style.top=Math.max(gap,Math.min(innerHeight-h-gap,y))+'px';
   }
-  document.addEventListener('pointerover',e=>{ const el=e.target.closest?.('[data-tip]'); if(el) showTip(el); });
+  document.addEventListener('pointerover',e=>{
+    const el=e.target.closest?.('[data-tip]');
+    if(el) showTip(el);
+    const card=e.target.closest?.('.hand-slot')?.firstElementChild;
+    if(card?.classList.contains('unusable')) showTip(card);
+  });
   document.addEventListener('pointerout',e=>{ if(tipAnchor?.contains(e.target)&&!tipAnchor.contains(e.relatedTarget)) hideTip(); });
+  game.addEventListener('pointerout',e=>{
+    const slot=e.target.closest?.('.hand-slot');
+    if(slot?.contains(tipAnchor)&&!slot.contains(e.relatedTarget)) hideTip();
+  });
   document.addEventListener('focusin',e=>{ if (e.target.matches('[data-tip]')&&e.target.matches(':focus-visible')) showTip(e.target); });
   document.addEventListener('focusout',e=>{ if (tipAnchor===e.target) hideTip(); });
-  window.addEventListener('resize',()=>{hideTip();layoutHand();syncHand();});
+  window.addEventListener('resize',()=>{hideTip();layoutHand();});
   window.addEventListener('scroll',hideTip,true);
   render();
 })();

@@ -53,10 +53,10 @@
   D.tiers[4]='보스';
   D.materials={
     life:{name:'생명의 나무',art:'tree',uses:[['elfDress',48]]},
-    meteor:{name:'운석',art:'meteorite',uses:[['moonStone',37],['dagger',24]]},
+    meteor:{name:'운석',art:'meteorite',uses:[['moonStone',37]]},
     mithril:{name:'미스릴',art:'mithril',uses:[['mithArmor',51],['helm',31]]},
-    force:{name:'포스 코어',art:'core',uses:[['astrape',60],['shield',44]]},
-    vf:{name:'VF 혈액 샘플',art:'blood',uses:[['bloodCrown',59],['shoes',44]]}
+    force:{name:'포스 코어',art:'core',uses:[['astrape',60]]},
+    vf:{name:'VF 혈액 샘플',art:'blood',uses:[['bloodCrown',59],['shoes',44],['shield',49]]}
   };
   const move=(name,...effects)=>({name,effects});
   const enemy=(name,hp,art,description,pattern,more={})=>({name,hp,art,description,pattern,...more});

@@ -22,7 +22,7 @@
     log.push(message);
     if (log.length>80) log.shift();
   }
-  const name = u => u.uid==='p' ? '재키' : D.enemies[u.id].name;
+  const name = u => u.uid==='p' ? D.characters[u.id||'jackie'].name : D.enemies[u.id].name;
   const context = r => ({r,c:r.battle,p:r.battle.p,fx:[],target:null,choice:null,damage:0,hit:new Set()});
 
   function set(u,s,n) {
@@ -48,6 +48,8 @@
   }
   function gain(ctx,u,s,n,from=null) {
     if (!u.hp || !n) return;
+    if(s==='aim') n=Math.min(n,6-get(u,s));
+    if(!n) return;
     if (pStatus.includes(s) && get(u,'resist')) {
       dec(u,'resist');
       emit(ctx,'resist',{to:u.uid});
@@ -75,7 +77,7 @@
     return Math.floor(Math.max(0,base+get(from,'strength')+get(from,'temp')+bonus) *
       (get(from,'weak') ? .75 : 1) * (get(to,'vuln') ? 1.5 : 1));
   }
-  function hit(ctx,from,to,base,ranged=false,bonus=0) {
+  function hit(ctx,from,to,base,ranged=false,bonus=0,pierce=false) {
     if (!from.hp || !to?.hp) return false;
     if (get(to,'dodge')) {
       dec(to,'dodge');
@@ -83,7 +85,7 @@
       return false;
     }
     const amount = attackValue(from,to,base,bonus);
-    const shield = Math.min(amount,to.block);
+    const shield = pierce?0:Math.min(amount,to.block);
     to.block-=shield;
     const broke=shield>0 && to.block===0;
     emit(ctx,'hit',{from:from.uid,to:to.uid,n:amount,shield,ranged,hp:Math.min(to.hp,amount-shield)});
@@ -125,9 +127,13 @@
       drew++;
     }
     if (drew) emit(ctx,'draw',{n:drew});
+    if (drew<n && c.hand.length===CAP && (c.deck.length||c.discard.length)) {
+      note(ctx,'손패가 가득 차 추가 드로우를 멈췄습니다.');
+    }
   }
   function fury(ctx,n) {
     const c = ctx.c;
+    if(ctx.p.id==='katja') return;
     c.fury+=n;
     emit(ctx,'fury',{to:'p',n});
     while (c.fury>=FURY) {
@@ -151,8 +157,9 @@
     const i = list.findIndex(c=>c.key===key);
     return i<0 ? null : list.splice(i,1)[0];
   }
-  const targetOps = new Set(['hit','give','bleedHit','burst','feed','combo','turnCombo','spendFuryHit','lowHit','blockHit','ashHit']);
-  const choiceOps = {recover:'discard',burn:'hand'};
+  const targetOps = new Set(['hit','give','bleedHit','burst','feed','combo','turnCombo','spendFuryHit','lowHit','blockHit','ashHit',
+    'focusHit','focusPierce','discardHit']);
+  const choiceOps = {recover:'discard',burn:'hand',toss:'hand'};
 
   function hook(ctx,event,target=null) {
     for (const id of ctx.r.relics) {
@@ -166,8 +173,12 @@
 
   function effect(ctx,effects) {
     const {c,p,target} = ctx;
-    const strike = (u,n,times=1) => {
-      for (let i=0;i<times;i++) hit(ctx,p,u,n,ctx.ranged,ctx.bonus);
+    const strike = (u,n,times=1,pierce=false) => {
+      for (let i=0;i<times&&u?.hp&&p.hp;i++) {
+        const chamber=get(p,'chamber');
+        set(p,'chamber',0);
+        hit(ctx,p,u,n,ctx.ranged,(ctx.bonus||0)+chamber,pierce);
+      }
     };
     for (const [index,[op,a,b]] of effects.entries()) {
       if (!p.hp) break;
@@ -175,6 +186,13 @@
       switch (op) {
         case 'hit': strike(target,a,b); break;
         case 'hitAll': active(c).forEach(u=>strike(u,a)); break;
+        case 'focusHit': case 'focusPierce':
+          if(target?.hp&&get(p,'aim')>=a) {
+            dec(p,'aim',a);
+            strike(target,b,1,op==='focusPierce');
+          }
+          break;
+        case 'discardHit': if(c.tossedTurn) strike(target,a); break;
         case 'bleedHit': strike(target,a+(get(target,'bleed') ? b : 0)); break;
         case 'spendFuryHit':
           if (target.hp && c.fury>=a) { c.fury-=a; strike(target,b); }
@@ -195,6 +213,10 @@
         case 'buff': gain(ctx,p,a,b); break;
         case 'fury': fury(ctx,a); break;
         case 'draw': draw(ctx,a); break;
+        case 'reload':
+          gain(ctx,p,'aim',a);
+          if(once(c,'reload')) hook(ctx,'reload');
+          break;
         case 'hurtDraw': if (c.paid) draw(ctx,a); break;
         case 'energy': c.energy+=a; break;
         case 'openingDraw': c.openingDraw+=a; break;
@@ -227,13 +249,27 @@
           if (burned) exhaust(ctx,burned);
           break;
         }
+        case 'toss': {
+          const discarded=take(c.hand,ctx.choice);
+          if(!discarded) break;
+          c.tossedTurn=(c.tossedTurn||0)+1;
+          c.discard.push(discarded);
+          note(ctx,card(discarded).name+' 버림');
+          const discardedCard=card(discarded);
+          const trigger=discarded.up?discardedCard.onDiscardUp||discardedCard.onDiscard:discardedCard.onDiscard;
+          if(trigger) effect({...ctx,source:discarded.id},trigger);
+          if(once(c,'firstToss')) hook(ctx,'firstToss');
+          if(c.tossedTurn===1&&get(p,'magazine')) draw(ctx,get(p,'magazine'));
+          break;
+        }
       }
     }
     ctx.opIndex=undefined;
   }
 
-  function updateIntent(u) {
-    const data = D.enemies[u.id];
+  const enemyData=(c,id)=>(c.legacy?D.legacyEnemies:D.enemies)[id];
+  function updateIntent(c,u) {
+    const data = enemyData(c,u.id);
     if (data.phase && u.phase===null && u.hp<=u.max/2) u.phase=0;
     const next = u.phase===null ? data.pattern[u.cycle%data.pattern.length] :
       data.phase[u.phase===0 ? 0 : 1+((u.phase-1)%(data.phase.length-1))];
@@ -252,9 +288,9 @@
           break;
         }
         case 'block': badges.push(['guard',a+get(u,'dex')]); parts.push('방어도 '+(a+get(u,'dex'))+' 획득.'); break;
-        case 'bleed': badges.push(['bleed',a]); parts.push('재키에게 출혈 '+a+'.'); break;
-        case 'weak': badges.push(['weak',a]); parts.push('재키에게 약화 '+a+'.'); break;
-        case 'vuln': badges.push(['vuln',a]); parts.push('재키에게 취약 '+a+'.'); break;
+        case 'bleed': badges.push(['bleed',a]); parts.push(name(c.p)+'에게 출혈 '+a+'.'); break;
+        case 'weak': badges.push(['weak',a]); parts.push(name(c.p)+'에게 약화 '+a+'.'); break;
+        case 'vuln': badges.push(['vuln',a]); parts.push(name(c.p)+'에게 취약 '+a+'.'); break;
         case 'dodge': badges.push(['leap',a]); parts.push('회피 '+a+' 획득.'); break;
         case 'heal': badges.push(['heart',a]); parts.push('체력 최대 '+a+' 회복.'); break;
         case 'regen': badges.push(['regen',a]); parts.push('재생 '+a+' 획득. 이번 행동 후부터 회복.'); break;
@@ -273,7 +309,7 @@
   }
 
   function addEnemy(c,id,bonus=0,cycle=0) {
-    const u = {...unit('e'+c.nextUnit++,Math.max(1,D.enemies[id].hp+bonus)),id,cycle,phase:null,intent:null};
+    const u = {...unit('e'+c.nextUnit++,Math.max(1,enemyData(c,id).hp+bonus)),id,cycle,phase:null,intent:null};
     c.units.push(u);
     return u;
   }
@@ -320,8 +356,9 @@
     c.energy=3;
     c.attacksTurn=0;
     c.cardsTurn=0;
+    c.tossedTurn=0;
     c.paid=false;
-    for (const flag of ['bleed','pay','break','power','bleedTick']) delete c.flags[flag];
+    for (const flag of ['bleed','pay','break','power','bleedTick','reload']) delete c.flags[flag];
     if (get(p,'carry')) set(p,'carry',0);
     else p.block=0;
     if (first) {
@@ -331,7 +368,7 @@
     tickBleed(ctx,p);
     if (!p.hp) return;
     hook(ctx,'beforeDraw');
-    active(c).forEach(updateIntent);
+    active(c).forEach(u=>updateIntent(c,u));
     const retained=c.hand.length;
     const opening=first ? c.deck.filter(v=>card(v).traits.includes('innate')) : [];
     for (const v of opening.slice(0,CAP-retained)) c.hand.push(take(c.deck,v.key));
@@ -344,15 +381,17 @@
     }
     hook(ctx,'turn');
     if (get(p,'station')) block(ctx,p,get(p,'station'));
+    if (get(p,'sentryPost')) gain(ctx,p,'aim',get(p,'sentryPost'));
     if (c.turn===3) hook(ctx,'thirdTurn');
   }
 
   function start(r,id,bonus=false) {
     const encounter=D.encounters[id];
-    const c = {encounter:id,kind:encounter.kind||'fight',bonus,p:unit('p',r.maxHp),units:[],nextUnit:1,
+    const c = {encounter:id,kind:encounter.kind||'fight',bonus,legacy:r.campaign!==2,p:unit('p',r.maxHp),units:[],nextUnit:1,
       turn:0,energy:3,openingDraw:0,fury:0,attacks:0,attacksTurn:0,cardsTurn:0,skills:0,paid:false,flags:{},
       deck:R.shuffle(r,r.deck),hand:[],discard:[],exhaust:[],powers:[],log:[]};
     c.p.hp=r.hp;
+    c.p.id=r.character||'jackie';
     const growth=encounter.kind==='boss' ? 0 : Math.max(0,Math.floor(((r.at?.step || 1)-7)/3));
     encounter.units.forEach(([enemy,boost=0],i)=>addEnemy(c,enemy,boost+growth, i && enemy===encounter.units[0][0] ? 1 : 0));
     r.screen='combat';
@@ -419,8 +458,9 @@
       if (c.attacks===1) hook(ctx,'firstAttack');
       if (c.attacks%3===0) hook(ctx,'third');
       if (c.attacksTurn===3) {
-        for(const u of active(c)) if(D.enemies[u.id]?.react) {
-          block(ctx,u,D.enemies[u.id].react);
+        if(get(ctx.p,'crossfire')) gain(ctx,ctx.p,'strength',get(ctx.p,'crossfire'));
+        for(const u of active(c)) if(enemyData(c,u.id)?.react) {
+          block(ctx,u,enemyData(c,u.id).react);
           note(ctx,name(u)+' · 공격 카드 3장에 대응');
         }
       }
@@ -465,7 +505,7 @@
     if(id==='moonStone') return (c.skills||0)%3+'/3';
     if(id==='heavyTac') return Math.min(c.cardsTurn||0,3)+'/3';
     if(id==='persona'||id==='elfDress') return Math.min(c.turn,3)+'/3';
-    const flags={razor:'bleed',omerta:'pay',bloodCrown:'pay',armor:'half',sanctuary:'half',force:'firstExhaust',signal:'firstExhaust',necro:'firstExhaust',queen:'power',shoes:'bleedTick',rider:'break'};
+    const flags={razor:'bleed',omerta:'pay',bloodCrown:'pay',armor:'half',sanctuary:'half',force:'firstExhaust',signal:'firstExhaust',necro:'firstExhaust',queen:'power',shoes:'bleedTick',rider:'break',greyReaper:'reload',quickMag:'firstToss'};
     return flags[id]?(c.flags[flags[id]]?'사용됨':'준비'):'';
   }
 
@@ -522,6 +562,6 @@
     return finish(ctx);
   }
 
-  LS.combat = {start,play,use,end,active,intent,forecast,preview,gearCounter,attackValue,card,needsTarget,choose,usable,CAP,FURY};
+  LS.combat = {start,play,use,end,active,intent,forecast,preview,gearCounter,attackValue,card,needsTarget,choose,usable,enemyData,CAP,FURY};
 })();
 

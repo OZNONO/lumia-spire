@@ -3,7 +3,6 @@
 (() => {
   const D = LS.data;
   const by = Object.values;
-  const SAVE = 'lumia-spire.run.v1';
   const MAX_ITEM = 3;
   const STEPS = D.acts[0].steps;
   const regions = [
@@ -44,39 +43,46 @@
   }
   const roll = (r,min,max) => min + Math.floor(random(r) * (max - min + 1));
   const available = r => r.at ? r.map[r.path.length]?.filter(n=>r.at.links.includes(n.id)) || [] : r.map[0];
-  const actInfo = r => D.acts[(r.act||1)-1];
+  const actInfo = r => (r.campaign===2?D.acts:D.legacyActs)[(r.act||1)-1];
   const time = (step,act=1) => ({day:Math.floor(Math.max(step - 1,0) / 4) + 1 + (act===2?4:0), light:((Math.max(step - 1,0) % 4) < 2) ? '낮' : '밤'});
 
   function makeMap(r) {
     const act=actInfo(r), steps=act.steps;
-    const workshops=new Set([Math.floor(steps*.47),steps-4]);
-    const supplySteps=new Set([Math.floor(steps*.35),steps-5]);
+    const workshops=new Set([Math.floor(steps*.40),steps-2]);
+    const supplyStep=Math.ceil(steps/2);
+    const checkpoints=new Set([1,4,steps-3]);
     const riskSide=random(r)<.5?-1:1;
-    const areas=r.act===2?[['격리 연구동','research'],['지하 전력망','tunnel'],['실험단지 서쪽','factory'],['구 통제선','warehouse'],...regions]:regions;
+    const areas=shuffle(r,act.areas||regions);
+    const fightKind=n=>['fight','elite'].includes(n.kind);
     const pickKind=(step,pos)=>{
-      if(step===1) return 'fight';
-      if(step===2) return pick(r,['fight','fight','event']);
       const risk=(pos-.5)*riskSide;
-      if(step<=4) return pick(r,['fight','event','fight','rest','shop']);
-      if(risk>.13) return pick(r,['elite','elite','fight','fight','event']);
-      if(risk<-.13) return pick(r,['rest','rest','shop','fight','event','supply']);
-      return pick(r,['fight','fight','event','event','shop','supply']);
+      if(checkpoints.has(step)) return step>4 && risk>.12?'elite':'fight';
+      const n=random(r);
+      if(step>4 && n<.13+risk*.23) return 'elite';
+      if(n<.48+risk*.1) return 'fight';
+      if(n<.81) return 'event';
+      if(n<.93) return 'rest';
+      return 'shop';
     };
-    let previous = [];
     const map = Array.from({length:steps},(_,index)=>{
       const step=index+1;
       const count=step===steps?1:step===steps-1?2:step===1?roll(r,2,3):roll(r,2,5);
-      const pool=shuffle(r,areas).filter(a=>!previous.includes(a[0]));
+      const shift=roll(r,0,areas.length-1);
       const nodes=Array.from({length:count},(_,i)=>{
         const pos=count===1?.5:(i+.5)/count+(random(r)-.5)*.105;
-        const kind=step===steps?'boss':step===steps-1?'rest':pickKind(step,pos);
-        const [region,art]=kind==='boss'?act.final:pool[i];
+        const kind=step===steps?'boss':step===steps-1?'rest':step===supplyStep?'supply':pickKind(step,pos);
+        const [region,art]=kind==='boss'?act.final:areas[(shift+i+Math.floor(step/4))%areas.length];
         return {id:step+'-'+i,step,lane:i,pos,offset:step===steps?0:(random(r)-.5)*.34,kind,region,art,links:[]};
       });
-      const force=workshops.has(step)?'shop':supplySteps.has(step)?'supply':null;
-      if(force&&!nodes.some(n=>n.kind===force)) pick(r,nodes).kind=force;
       if(step===5&&!nodes.some(n=>n.kind==='elite')) nodes[riskSide>0?count-1:0].kind='elite';
-      previous = nodes.map(n=>n.region);
+      if(workshops.has(step)&&!nodes.some(n=>n.kind==='shop')) {
+        const choices=nodes.filter(n=>n.kind!=='elite');
+        (pick(r,choices)||nodes[0]).kind='shop';
+      }
+      if(step>1&&step<steps-1&&step!==supplyStep&&!checkpoints.has(step)) {
+        if(!nodes.some(fightKind)) (nodes.find(n=>n.kind!=='shop')||nodes[0]).kind='fight';
+        if(nodes.every(fightKind)) nodes[riskSide>0?0:count-1].kind='event';
+      }
       return nodes;
     });
     map.slice(0,-1).forEach((row,i) => {
@@ -103,12 +109,17 @@
     r.deck.push(instance);
     return instance;
   }
-  function makeRun(input='', test=null) {
+  const character=r=>D.characters[r?.character||'jackie'];
+  const canOwn=(r,item)=>!item.owner||item.owner===(r.character||'jackie');
+  const cardPool=r=>by(D.cards).filter(c=>c.owner===(r.character||'jackie') ||
+    (!c.owner&&(!r.character||r.character==='jackie'||c.rarity==='curse')));
+  function makeRun(input='', test=null, characterId='jackie') {
+    const spec=D.characters[characterId];
     const seed = input.trim().slice(0,32) || Math.floor(Math.random()*0xffffff).toString(36).toUpperCase().padStart(5,'0');
-    const r = {v:1,seed,rng:seedNumber(seed),screen:'map',hp:76,maxHp:76,credits:40,deck:[],nextCard:1,
-      items:['med'],relics:[],materials:{},act:1,completed:[],path:[],at:null,battle:null,scene:null,map:[],test:!!test,combatCount:0,
+    const r = {v:LS.saves.version,campaign:2,character:characterId,seed,rng:seedNumber(seed),screen:'map',hp:spec.hp,maxHp:spec.hp,credits:40,deck:[],nextCard:1,
+      items:spec.items.slice(),relics:spec.relic?[spec.relic]:[],materials:{},act:1,completed:[],path:[],at:null,battle:null,scene:null,map:[],test:!!test,combatCount:0,
       encounters:[],eventHistory:[],removals:0,stats:{wins:0,elites:0,cards:0,upgraded:0}};
-    (test?.deck || D.starter).forEach(c=> typeof c === 'string' ? addCard(r,c) : addCard(r,c.id,c.up));
+    (test?.deck || spec.starter).forEach(c=> typeof c === 'string' ? addCard(r,c) : addCard(r,c.id,c.up));
     if (test) {
       r.at = {region:'훈련 구역',art:'factory',kind:D.encounters[test.encounter].kind || 'fight',step:1};
       r.items = test.items || ['med','plate','mine'];
@@ -154,7 +165,7 @@
     return true;
   }
   function gear(r,count,min=1) {
-    const pool = by(D.relics).filter(v=>!v.source && v.tier>=min && !r.relics.includes(v.id));
+    const pool = by(D.relics).filter(v=>!v.source&&canOwn(r,v)&&v.tier>=min&&!r.relics.includes(v.id));
     const result = [];
     while (result.length < count && pool.length) {
       const rollTier = random(r);
@@ -166,7 +177,7 @@
     return result;
   }
   function cardPicks(r,count,elite=false,boss=false) {
-    const pool = by(D.cards).filter(c=>!['basic','curse'].includes(c.rarity));
+    const pool = cardPool(r).filter(c=>!['basic','curse'].includes(c.rarity));
     return Array.from({length:count},()=>{
       const chance = random(r);
       const rarity = (boss||chance < (elite ? .16 : .085)) ? 'epic' : chance < (elite ? .60 : .42) ? 'rare' : 'common';
@@ -183,17 +194,19 @@
     const band = (r.act===2?r.at.step<5:r.combatCount<3||r.at.step<5) ? 0 : 1;
     const pool = Object.keys(D.encounters).filter(id=>{
       const e = D.encounters[id];
-      return (e.act||1)===(r.act||1) && (kind==='elite' ? e.kind==='elite' : !e.kind && e.band===band);
+      return (e.act||1)===(r.act||1) && (!e.excludes||e.excludes!==r.character) &&
+        (kind==='elite' ? e.kind==='elite' : !e.kind && e.band===band);
     });
     const fresh = pool.filter(id=>!r.encounters.slice(-3).includes(id));
-    const chosen = pick(r,fresh.length ? fresh : pool);
+    const local=fresh.filter(id=>D.encounters[id].areas?.includes(r.at.art));
+    const chosen=pick(r,local.length&&r.campaign===2?local:fresh.length?fresh:pool);
     r.encounters.push(chosen);
     return chosen;
   }
   function shop(r) {
     return {
       cards:cardPicks(r,5,true).map(id=>({id,price:roll(r,0,10)+{common:44,rare:59,epic:84}[D.cards[id].rarity]})),
-      relics:gear(r,2).map(id=>({id,price:66 + D.relics[id].tier * 19 + roll(r,0,10)})),
+      relics:gear(r,2).map(id=>({id,price:D.balance.earlyRelicCost + D.relics[id].tier * 19 + roll(r,0,10)})),
       items:shuffle(r,Object.keys(D.items)).slice(0,2).map(id=>({id,price:roll(r,34,43)})),
       removal:49+r.removals*18,removed:false
     };
@@ -209,8 +222,10 @@
     return pick(r,r.act===2?['life','meteor','mithril','mithril','force','force','vf','vf']:['life','life','meteor','meteor','mithril','force']);
   }
   function recipes(r) {
-    return Object.entries(D.materials).flatMap(([id,m])=>m.uses.map(([gear,price])=>({id,gear,price,
-      owned:r.relics.includes(gear),ready:matAmount(r,id)>0&&r.credits>=price&&!r.relics.includes(gear)})));
+    return Object.entries(D.materials).flatMap(([id,m])=>m.uses.filter(([id])=>canOwn(r,D.relics[id])).map(([gear,base])=>{
+      const price=base+(r.campaign===2?D.balance.forgePremium:0);
+      return {id,gear,price,owned:r.relics.includes(gear),ready:matAmount(r,id)>0&&r.credits>=price&&!r.relics.includes(gear)};
+    }));
   }
   function forge(r,id,gearId) {
     const row=recipes(r).find(x=>x.id===id&&x.gear===gearId&&x.ready);
@@ -290,8 +305,9 @@
       if (kind === 'supply') r.scene = chest(r);
       if (kind === 'event') {
         const keys = Object.keys(events).filter(k=>(events[k].acts||(['clinic','pantry','survivor'].includes(k)?[1,2]:[1])).includes(r.act||1));
-        const remaining = keys.filter(id=>!r.eventHistory.includes(id));
-        const key = pick(r,remaining.length ? remaining : keys);
+        const remaining=keys.filter(id=>!r.eventHistory.includes(id));
+        const nearby=remaining.filter(id=>events[id].areas?.includes(node.art));
+        const key=pick(r,nearby.length&&random(r)<.56?nearby:remaining.length?remaining:keys);
         r.eventHistory.push(key);
         r.scene = {key,choice:null,result:[],pending:null};
       }
@@ -316,18 +332,18 @@
     r.stats.wins++;
     r.stats.elites += Number(elite);
     r.combatCount++;
-    const credits = battle.kind === 'boss' ? 65 : roll(r,elite ? 38 : 25,elite ? 49 : 34) + (battle.bonus ? 25 : 0);
+    const credits = battle.kind==='boss'?65:roll(r,elite?44:22,elite?57:31)+(battle.bonus?25:0);
     r.credits += credits;
     const before = r.hp;
-    healRun(r,6);
+    healRun(r,r.campaign===2?D.balance.victoryHeal[r.act-1]:6);
     runHook(r,'victory');
     const boss = battle.kind === 'boss';
     const advance=boss&&(r.act||1)===1;
-    const mat=battle.material||(elite?materialRoll(r):null);
+    const mat=battle.material||(elite&&(r.campaign!==2||random(r)<D.balance.eliteMaterial[r.act-1])?materialRoll(r):null);
     if(mat) material(r,mat);
-    const bossGear=advance ? by(D.relics).filter(v=>v.source==='boss'&&!r.relics.includes(v.id)).map(v=>v.id) : [];
+    const bossGear=advance ? by(D.relics).filter(v=>v.source==='boss'&&canOwn(r,v)&&!r.relics.includes(v.id)).map(v=>v.id) : [];
     r.scene = {credits,healed:r.hp-before,boss,advance,cards:boss&&!advance ? [] : cardPicks(r,3,elite,advance),cardDone:boss&&!advance,
-      material:mat,bossGear,chosenBoss:false,item:!boss && random(r)<(elite ? .50 : .35) ? anyItem(r) : null,
+      material:mat,bossGear,chosenBoss:false,item:!boss && random(r)<(elite?D.balance.eliteItem:D.balance.normalItem[r.act-1])?anyItem(r):null,
       relic:(elite||battle.bonus||boss&&!advance) ? gear(r,1,boss ? 3 : elite ? 2 : 1)[0] || null : null, name:D.encounters[battle.encounter].name};
     r.screen = 'reward';
   }
@@ -342,7 +358,7 @@
       if(!r.scene.cardDone || (r.scene.bossGear.length&&!r.scene.chosenBoss)) return false;
       r.completed.push({act:r.act,path:r.path.slice(),boss:r.scene.name});
       r.act=2;
-      healRun(r,Math.ceil((r.maxHp-r.hp)*.75));
+      healRun(r,Math.ceil((r.maxHp-r.hp)*transitionHeal(r)));
       r.path=[];
       r.at=null;
       r.map=makeMap(r);
@@ -353,6 +369,7 @@
     } else leave(r);
     return true;
   }
+  const transitionHeal=r=>r.campaign===2?D.balance.transitionHeal:.75;
 
   function eventAllowed(r,effects) {
     return effects.every(([op,n,b])=>{
@@ -363,9 +380,12 @@
       if (op==='remove') return r.deck.length>4;
       if (op==='transform') return r.deck.length>0;
       if (op==='trade') return matAmount(r,n)>0;
-      if (op==='make') return matAmount(r,n)>0&&!r.relics.includes(b);
+      if (op==='make') return matAmount(r,n)>0&&canOwn(r,D.relics[b])&&!r.relics.includes(b);
       if (op==='needItem') return r.items.includes(n);
-      if (op==='relicTrade') return r.relics.some(id=>D.relics[id].source!=='boss');
+      if (op==='relicTrade') return r.relics.some(id=>!['boss','starter'].includes(D.relics[id].source));
+      if (op==='needChar') return r.character===n;
+      if (op==='needGear') return r.relics.includes(n);
+      if (op==='needCard') return r.deck.some(c=>c.id===n) && (!effects.some(row=>row[0]==='loseCard')||r.deck.length>4);
       if (op==='max' && n<0) return r.maxHp+n>=20;
       return true;
     });
@@ -384,11 +404,18 @@
       if (op==='giveItem') r.items.shift();
       if (op==='needItem') r.items.splice(r.items.indexOf(n),1);
       if (op==='trade') material(r,n,-1);
-      if (op==='mat'&&material(r,n)) scene.result.push(D.materials[n].name+' 획득');
+      if (op==='mat'||op==='matRoll') {
+        const id=op==='mat'?n:materialRoll(r);
+        if(material(r,id)) scene.result.push(D.materials[id].name+' 획득');
+      }
+      if (op==='loseCard') {
+        r.deck.splice(r.deck.findIndex(c=>c.id===n),1);
+        scene.result.push(D.cards[n].name+' 제거');
+      }
       if (op==='curse') {addCard(r,'scar'); scene.result.push(D.cards.scar.name+' 획득');}
       if (op==='make') {material(r,n,-1); obtain(r,b); scene.result.push(D.relics[b].name+' 제작');}
       if (op==='relicTrade') {
-        const id=r.relics.findIndex(id=>D.relics[id].source!=='boss');
+        const id=r.relics.findIndex(id=>!['boss','starter'].includes(D.relics[id].source));
         scene.result.push(D.relics[r.relics.splice(id,1)[0]].name+' 교환');
       }
       if (op==='gear') {
@@ -414,49 +441,14 @@
   }
 
   function transform(r,instance) {
-    const pool=by(D.cards).filter(c=>c.id!==instance.id&&!['basic','curse'].includes(c.rarity));
+    const pool=cardPool(r).filter(c=>c.id!==instance.id&&!['basic','curse'].includes(c.rarity));
     instance.id=pick(r,pool).id;
     instance.up=false;
     return D.cards[instance.id];
   }
 
-  function save(r) {
-    if (!r || r.test) return true;
-    try {
-      localStorage.setItem(SAVE,JSON.stringify(r));
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  function load() {
-    try {
-      const r = JSON.parse(localStorage.getItem(SAVE));
-      const valid = r?.v===1 && Array.isArray(r.deck) && r.deck.every(c=>D.cards[c.id]) && Array.isArray(r.map) &&
-        r.map.length===actInfo(r)?.steps && Array.isArray(r.path) && ['map','combat','reward','shop','rest','event','supply','end'].includes(r.screen) &&
-        (r.screen!=='combat' || r.battle?.units && r.battle?.p);
-      if(!valid) return null;
-      const finishedOldAct=r.act===undefined&&r.screen==='end'&&r.scene?.won&&r.path.length===STEPS;
-      r.act??=1;
-      r.materials??={};
-      r.completed??=[];
-      if(finishedOldAct) {
-        r.screen='reward';
-        r.scene={name:r.scene.name||D.encounters.wick.name,boss:true,credits:0,healed:0};
-      }
-      if(r.screen==='reward'&&r.scene.boss&&r.act===1&&r.scene.advance===undefined) {
-        r.scene.advance=true;
-        r.scene.cardDone=false;
-        r.scene.cards=cardPicks(r,3,true,true);
-        r.scene.bossGear=by(D.relics).filter(v=>v.source==='boss'&&!r.relics.includes(v.id)).map(v=>v.id);
-      }
-      return r;
-    } catch {
-      return null;
-    }
-  }
-
   LS.run = {random,pick,shuffle,roll,makeRun,available,go,time,healRun,runHook,obtain,addCard,addItem,leave,victory,defeat,
-    finishReward,chooseEvent,eventAllowed,save,load,kinds,events,actInfo,matAmount,recipes,forge,claimChest,transform,MAX_ITEM,STEPS};
+    finishReward,transitionHeal,chooseEvent,eventAllowed,kinds,events,actInfo,matAmount,recipes,forge,claimChest,transform,
+    character,cardPool,cardPicks,MAX_ITEM,STEPS};
 })();
 

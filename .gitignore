@@ -15,3 +15,5 @@ playwright-report/
 test-results/
 .cache/
 qa-output/
+/art/icons/er-first-aid.png
+/art/icons/er-epinephrine.png

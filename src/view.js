@@ -3,6 +3,11 @@
 (() => {
   const D=LS.data,R=LS.run,C=LS.combat,M=LS.cardView;
   const paths={
+    aimmark:'M12 2v5m0 10v5M2 12h5m10 0h5M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z M10 12h4m-2-2v4',
+    ammo:'M4 17 16 5l5-2-2 5L7 20H4z M8 13l4 4m2-10 4 4',
+    thorn:'M4 21 20 4m-9 9-6-2 2 6m7-7 1 6 3-2 0-7m-4 4-1-6 5 1',
+    moonstone:'M12 2 22 11l-5 10H7L2 11z M14 6a6 6 0 0 0 3 10A6 6 0 1 1 14 6z',
+    chip:'M7 7h10v10H7z M10 10h4v4h-4z M9 3v4m6-4v4m-6 10v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4',
     brand:'M12 2l8 5v10l-8 5-8-5V7z M12 2v20 M4 7l16 10 M20 7L4 17',
     heart:'M20.8 5.9a4.5 4.5 0 0 0-6.4 0L12 8.3 9.6 5.9a4.5 4.5 0 0 0-6.4 6.4L12 21l8.8-8.7a4.5 4.5 0 0 0 0-6.4z',
     coin:'M12 2l9 5v10l-9 5-9-5V7z M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9 M12 6v2m0 8v2',
@@ -55,13 +60,22 @@
     hourglass:'M6 3h12M6 21h12M7 3v3c0 3 5 5 5 6s-5 3-5 6v3m10-18v3c0 3-5 5-5 6s5 3 5 6v3'
   };
   const assetIcons={hack:'weapon-dual',edge:'weapon-knife',saw:'jackie-r',adrenaline:'jackie-w',leap:'jackie-e',
-    rifle:'weapon-rifle',blood:'material-blood',core:'material-core',tree:'material-tree',meteorite:'material-meteorite',mithril:'material-mithril',
-    erMed:'er-first-aid',erEpi:'er-epinephrine'};
-  const consumableMarks={med:'erMed',plate:'capsule',stew:'erEpi',cola:'colaCan',coffee:'bread',mine:'mine',serum:'syringe',cake:'cakeSlice'};
+    rifle:'weapon-rifle',blood:'material-blood',core:'material-core',tree:'material-tree',meteorite:'material-meteorite',mithril:'material-mithril'};
+  const consumableMarks={plate:'capsule',cola:'colaCan',coffee:'bread',mine:'mine',serum:'syringe',cake:'cakeSlice'};
   const safe = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const icon = (id,cls='') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]||paths.event}"/></svg>`;
   const itemArt = (id,cls='') => assetIcons[id] ? `<img class="item-art ${cls}" src="art/icons/${assetIcons[id]}.png" alt="" draggable="false">` : icon(id,cls);
-  const lootArt = d => itemArt(consumableMarks[d.id]||d.art);
+  const lootArt = d => d.original?.icon?
+    `<img class="item-art" src="art/icons/${d.original.icon}.png" alt="" draggable="false">`:
+    itemArt(consumableMarks[d.id]||d.art);
+  const originalNote = d=>{
+    const item=d.original;
+    if(!item) return '';
+    return ['원작 · '+item.english+' #'+item.code, [item.grade,item.category].filter(Boolean).join(' · '),
+      item.stats.slice(0,4).join(' · '),item.unique.join(' · '),
+      item.recipe.length?'원작 조합 · '+item.recipe.map(([,name])=>name).join(' + '):''].filter(Boolean).join('\n');
+  };
+  const gearTip = (d,extra='')=>tip(d.name,[d.description,extra,originalNote(d)].filter(Boolean).join('\n\n'));
   const tip = (title,body) => `data-tip="${safe(title+'\n'+body)}" aria-describedby="tooltip"`;
   const act = (name,value) => `data-action="${name}"${value===undefined?'':` data-value="${safe(value)}"`}`;
   const btn = (label,action,value,options={}) => `<button type="button" class="btn ${options.cls||''}" ${act(action,value)} ${options.tip||''} ${options.pressed===undefined?'':`aria-pressed="${options.pressed}"`} ${options.disabled?'disabled':''}>${options.icon?icon(options.icon):''}${label}</button>`;
@@ -76,6 +90,11 @@
       case 'giveAll': return `모든 적에게 ${def(a)} ${b}`;
       case 'buff': return `${def(a)} ${b} 획득`;
       case 'draw': return `카드 ${a}장 드로우`;
+      case 'reload': return `재장전하고 조준 ${a} 획득`;
+      case 'focusHit': return `조준 ${a} 소모 후 추가 피해 ${b}`;
+      case 'focusPierce': return `조준 ${a} 소모 후 방어도를 무시하는 피해 ${b}`;
+      case 'discardHit': return `이번 턴 카드를 선택해 버렸다면 추가 피해 ${a}`;
+      case 'toss': return '손패에서 카드 1장을 골라 버립니다';
       case 'fury': return `아드레날린 ${a} 획득`;
       case 'burst': return '출혈 즉시 발동 (중첩 유지)';
       case 'spread': return `출혈 중인 모든 적에게 출혈 +${a}`;
@@ -100,20 +119,26 @@
     }
   }
   const furyText = '매 턴 두 번째 공격 카드 사용 시 1, 카드로 체력을 소모할 때마다 1 얻습니다. 5를 모으면 즉시 5를 소모해 스태미나 1을 얻습니다.';
-  const passive = '피의 축제 · 전투 승리 시 체력을 6 회복합니다.';
+  const passive = r=>R.character(r).passive||(r?.campaign===2?
+    '피의 축제 · 전투 승리 시 1장에서 체력 '+D.balance.victoryHeal[0]+', 2장에서 체력 '+D.balance.victoryHeal[1]+'를 회복합니다.':
+    '피의 축제 · 전투 승리 시 체력 6을 회복합니다.');
   function cardTip(v) {
     const details=new Set();
     for(const [op,a] of v.effects) {
       if(['give','giveAll','buff'].includes(op)) details.add(a);
       if(['burst','spread','feed','bleedHit','clean'].includes(op)) details.add('bleed');
       if(['fury','spendFuryHit','payHp'].includes(op)) details.add('fury');
+      if(['reload','focusHit','focusPierce'].includes(op)) details.add('aim');
     }
     const uses=v.effects.filter(([op])=>op!=='buff'||v.type!=='power').map(effectText);
-    const power=v.type==='power'?v.effects.filter(([op])=>op==='buff').map(([,s,n])=>def(s)+' '+n+' 획득'):[];
+    const power=v.type==='power'?M.rowsFor(v).filter(r=>r.op==='buff')
+      .map(r=>[r.when,r.label,r.value,r.tail].filter(Boolean).join(' ')):[];
+    const discard=v.name.endsWith('+')?v.onDiscardUp||v.onDiscard:v.onDiscard;
     return [
       `스태미나 ${v.cost} · ${D.types[v.type]} · ${D.rarities[v.rarity]}`,
       '',
       ...new Set([...uses,...power]),
+      ...(discard?['선택해 버릴 때 · '+discard.map(effectText).join(' · ')]:[]),
       ...v.traits.map(s=>D.traits[s].join(' · ')),
       ...(details.size?['']:[]),
       ...[...details].map(s=>s==='fury'?'아드레날린 · '+furyText:D.status[s]?.filter((_,i)=>i!==1).join(' · ')).filter(Boolean)
@@ -130,10 +155,10 @@
     return `<span class="effect-group"${row.test?` data-condition="${row.index}"`:''} data-state="${state}"><span class="effect-trigger">${row.when}
       ${row.test&&battle?`<b class="condition-badge">${M.stateText[state]}</b>`:''}</span>${effectRow(row)}</span>`;
   }
-  function cardBody(v,run,instance,uid) {
+  function cardBody(v,run,instance,uid,baseRows=M.rowsFor(v)) {
     const battle=run?.battle;
     const live=battle?C.preview(run,instance,uid):null;
-    const rows=M.rowsFor(v).map(row=>M.liveRow(row,battle,v,live));
+    const rows=baseRows.map(row=>M.liveRow(row,battle,v,live));
     const equipped=live?.fx.filter(f=>f.source&&f.to===live.target&&f.type==='fixed').reduce((n,f)=>n+f.n,0)||0;
     const detail=live?.name&&(live.hits.length||live.damage||live.evaded)?
       `<span class="target-preview">체력 −${live.damage}${live.blocked?' · 방어 '+live.blocked:''}${live.evaded?' · 회피 '+live.evaded:''}</span>`:
@@ -152,7 +177,9 @@
     const ability=v.traits.map(id=>`<span class="trait-mark trait-${id}" ${tip(...D.traits[id])}>${icon(traitIcons[id])}${D.traits[id][0]}</span>`).join('');
     const cuts=rarityCuts[v.rarity];
     const tags=o.hand?[]:M.buildTags(v);
-    return `<${tag} class="card ${v.type} ${v.rarity} ${instance.up?'upgraded':''} ${o.unusable?'unusable':''} ${o.selected?'selected':''}" ${attrs} ${v.traits.includes('ethereal')?'data-ethereal':''}
+    const rules=M.rowsFor(v);
+    const dense=rules.reduce((lines,row)=>lines+(row.when?2:1),0)>=5;
+    return `<${tag} class="card ${v.type} ${v.rarity} ${dense?'dense-rules':''} ${instance.up?'upgraded':''} ${o.unusable?'unusable':''} ${o.selected?'selected':''}" ${attrs} ${v.traits.includes('ethereal')?'data-ethereal':''}
        ${tip(v.name,(o.unusable?o.unusable+'\n':'')+cardTip(v))} style="--hand-i:${o.i||0}">
       <span class="card-cost">${v.cost}</span>
       <span class="card-rarity" aria-label="${D.rarities[v.rarity]}">${cuts?'<i></i>'.repeat(cuts):'<i></i>'}</span>
@@ -161,7 +188,7 @@
       </span>
       <span class="card-face">
         <span class="card-title">${D.cards[v.id].name}${instance.up?'<b>+</b>':''}</span>
-        <span class="card-desc">${cardBody(v,o.run,instance)}</span>
+        <span class="card-desc">${cardBody(v,o.run,instance,undefined,rules)}</span>
         ${ability||o.hand?`<span class="card-foot">${ability}${o.hand?`<kbd>${(o.i+1)%10}</kbd>`:''}</span>`:''}
       </span>
       ${tags.length?`<span class="card-tags">${tags.map(tag=>`<span data-build="${tag}">${M.tags[tag]}</span>`).join('')}</span>`:''}
@@ -183,26 +210,26 @@
     const at=r.at, t=R.time(at?.step||1,r.act), steps=R.actInfo(r).steps;
     const itemData=r.items.map((id,i)=> {
       const data=D.items[id];
-      return `<button type="button" class="slot consumable" ${act('item',i)} aria-label="${data.name}" ${tip(data.name,data.description+(r.screen==='combat'?'':'\n전투 중에 사용합니다.'))}>${lootArt(data)}</button>`;
+      return `<button type="button" class="slot consumable" ${act('item',i)} aria-label="${data.name}" ${gearTip(data,r.screen==='combat'?'':'전투 중에 사용합니다.')}>${lootArt(data)}</button>`;
     });
     while(itemData.length<R.MAX_ITEM) itemData.push(`<span class="slot empty" aria-hidden="true">${icon('plus')}</span>`);
     return `<header class="hud ${r.relics.length>10?'hud-dense':''}">
       <button type="button" class="hud-brand" ${act('home')} ${tip('Lumia Spire','타이틀 화면')}>${icon('brand')}<span>LUMIA <strong>SPIRE</strong></span></button>
       <div class="hud-resources">
-        <span class="metric hp" ${tip('체력',passive)} tabindex="0">${icon('heart')}<b>${r.hp}</b><span>/ ${r.maxHp}</span></span>
+        <span class="metric hp" ${tip('체력',R.character(r).name+'의 현재 체력')} tabindex="0">${icon('heart')}<b>${r.hp}</b><span>/ ${r.maxHp}</span></span>
         <span class="metric credits" ${tip('크레딧','상점에서 카드, 장비, 소비품을 구매합니다.') } tabindex="0">${icon('coin')}<b>${r.credits}</b></span>
       </div>
       <div class="hud-loadout">
-        <button type="button" class="slot passive" ${act('gear')} ${tip('피의 축제',passive.replace('피의 축제 · ',''))} aria-label="장비 및 재키 패시브">${icon('bleed')}</button>
+        ${R.character(r).relic?'':`<button type="button" class="slot passive" ${act('gear')} ${tip('피의 축제',passive(r).split(' · ')[1])} aria-label="장비 및 재키 패시브">${icon('bleed')}</button>`}
         <div class="gear-strip" aria-label="보유 장비">${r.relics.map(id=>{
           const d=D.relics[id], count=C.gearCounter(r.battle,id);
-          return `<button type="button" class="slot gear tier-${d.tier}" data-relic="${id}" data-gear-state="${count}" ${act('gear')} ${tip(d.name,d.description+(count?'\n현재 '+count:''))} aria-label="${d.name}">${lootArt(d)}${count&&count.includes('/')?`<small class="gear-count">${count}</small>`:''}</button>`;
+          return `<button type="button" class="slot gear tier-${d.tier}" data-relic="${id}" data-gear-state="${count}" ${act('gear')} ${gearTip(d,count?'현재 '+count:'')} aria-label="${d.name}">${lootArt(d)}${count&&count.includes('/')?`<small class="gear-count">${count}</small>`:''}</button>`;
         }).join('')}</div>
       </div>
       <div class="hud-supplies"><div class="item-strip" aria-label="소비품 ${r.items.length}/${R.MAX_ITEM}">${itemData.join('')}</div>
         ${Object.keys(D.materials).some(id=>R.matAmount(r,id))?`<div class="material-strip">${Object.keys(D.materials).filter(id=>R.matAmount(r,id)).map(id=>{
           const m=D.materials[id];
-          return `<button type="button" class="slot mat-slot" ${act('materials')} ${tip(m.name,'보유 '+R.matAmount(r,id)+' · 교환소 작업대 재료')} aria-label="${m.name}">${itemArt(m.art)}<small class="gear-count">${R.matAmount(r,id)}</small></button>`;
+          return `<button type="button" class="slot mat-slot" ${act('materials')} ${gearTip(m,'보유 '+R.matAmount(r,id)+' · 교환소 작업대 재료')} aria-label="${m.name}">${lootArt(m)}<small class="gear-count">${R.matAmount(r,id)}</small></button>`;
         }).join('')}</div>`:''}</div>
       <div class="hud-end">
         ${saveError?`<span class="save-error" tabindex="0" ${tip('자동 저장 실패','이 브라우저에서 로컬 저장소를 사용할 수 없습니다.')}>저장 실패</span>`:''}
@@ -215,29 +242,32 @@
   function brand() {
     return `<div class="title-emblem">${icon('brand')}</div><h1 class="title-word">LUMIA <i>SPIRE</i></h1><p class="title-sub">루미아 스파이어</p>`;
   }
-  function title(saved,select=false) {
+  function title(saved,select=false,characterId='jackie') {
+    const spec=D.characters[select?characterId:saved?.character||'jackie'];
     return `<main class="title-screen">
       ${backdrop('port','title-back')}
-      <div class="hero-art"><div></div><img src="art/jackie.webp" alt="" draggable="false"></div>
+      <div class="hero-art"><div></div><img src="art/${spec.art}.webp" alt="" draggable="false"></div>
       <div class="title-content">
         ${select ?
           `<button class="crumb" type="button" ${act('home')}>${icon('x')} 타이틀로</button>
-          <p class="eyebrow">실험체 선택</p><h1 class="select-name">재키</h1>
-          <p class="select-desc">출혈을 쌓고, 연속 공격으로 아드레날린을 끌어올립니다. 체력을 걸고 강한 일격을 노릴 수 있습니다.</p>
-          <div class="select-stats"><span>${icon('heart')} 체력 76</span><span>${icon('deck')} 시작 덱 10장</span></div>
-          <span class="passive-line">${icon('bleed')} ${passive}</span>
+          <div class="character-roster" aria-label="실험체 선택">${Object.entries(D.characters).map(([id,c])=>
+            btn(c.name,'pickCharacter',id,{icon:c.glyph,pressed:id===characterId})).join('')}</div>
+          <h1 class="select-name">${spec.name}</h1>
+          <p class="select-desc">${spec.description}</p>
+          <div class="select-stats"><span>${icon('heart')} 체력 ${spec.hp}</span><span>${icon('deck')} 시작 덱 ${spec.starter.length}장</span></div>
+          <span class="passive-line">${icon(spec.glyph)} ${passive({character:characterId,campaign:2})}</span>
           <label class="seed-label" for="seed">회차 시드 <small>선택 사항</small></label>
           <input id="seed" maxlength="32" spellcheck="false" placeholder="자동 생성">
-          <div class="main-actions">${btn('재키로 시작','start',undefined,{icon:'edge',cls:'primary title-btn'})}</div>
+          <div class="main-actions">${btn(spec.name+'로 시작','start',undefined,{icon:spec.glyph,cls:'primary title-btn'})}</div>
           ${saved?'<small class="save-caption">새 실험을 시작하면 기존 회차를 덮어씁니다.</small>':''}` :
           `${brand()}<div class="main-actions">
             ${saved?btn('이어하기','continue',undefined,{icon:'clock',cls:'primary title-btn'}):''}
             ${btn('새 실험','select',undefined,{icon:'edge',cls:(saved?'':'primary ')+'title-btn'})}
             <div class="title-aux">${btn('전투 테스트','lab',undefined,{icon:'focus'})}${iBtn('설정','settings',undefined,'settings')}</div>
           </div>
-          ${saved?`<small class="save-caption">재키 · ${saved.at?safe(saved.at.region):'출발 지점'} · 시드 ${safe(saved.seed)}</small>`:''}`}
+          ${saved?`<small class="save-caption">${R.character(saved).name} · ${saved.at?safe(saved.at.region):'출발 지점'} · 시드 ${safe(saved.seed)}</small>`:''}`}
       </div>
-      <footer class="title-footer"><span>이터널 리턴 비공식 팬게임</span><button type="button" ${act('credits')}>만든 사람과 출처</button></footer>
+      <footer class="title-footer"><span>이터널 리턴 비공식 팬게임 · ${D.version}</span><button type="button" ${act('credits')}>만든 사람과 출처</button></footer>
     </main>`;
   }
 
@@ -272,19 +302,21 @@
     </div></div>`;
   }
   function map(r) {
-    return `<main class="map-screen">
+    const fixed=r.map.find(row=>row.every(n=>n.kind==='supply'))?.[0].step;
+    return `<main class="map-screen map-act-${r.act}">
       <div class="map-shade"></div><div class="map-body">
         <header class="map-heading"><div><p class="eyebrow">${r.act}장</p><h1>${R.actInfo(r).name}</h1></div>
           <div class="mission">${icon('skull')}<span>목표<strong>${R.actInfo(r).goal}</strong></span></div>
         </header>
         ${graph(r)}
-        <div class="legend">${Object.entries(R.kinds).map(([key,[name,glyph]])=>`<span class="${key}">${icon(glyph)}${name}</span>`).join('')}</div>
+        <div class="legend">${Object.entries(R.kinds).map(([key,[name,glyph]])=>`<span class="${key}">${icon(glyph)}${name}</span>`).join('')}
+          ${fixed?`<span class="map-checkpoints">${fixed}구역 보급 · ${r.map.length-1}구역 휴식</span>`:''}</div>
       </div>
     </main>`;
   }
 
   function fighter(u,c,action,aim) {
-    const player=u.uid==='p', data=player?{art:'jackie',name:'재키',description:passive}:D.enemies[u.id];
+    const player=u.uid==='p', data=player?{...D.characters[u.id||'jackie'],description:passive({character:u.id,campaign:c.legacy?1:2})}:C.enemyData(c,u.id);
     const move=player?'':`<span class="intent" tabindex="0" ${tip(action.name,action.parts.join('\n'))}>
       ${action.badges.map(([glyph,n])=>`<span data-intent="${glyph}">${icon(glyph==='edge'?'bladeMark':glyph==='guard'?'shellMark':glyph)}${n!==''?`<b>${n}</b>`:''}</span>`).join('')}</span>`;
     const selectable=!player&&u.hp>0;
@@ -321,16 +353,20 @@
           <div class="stamina ${c.energy===0?'empty':''}" tabindex="0" ${tip('스태미나 '+c.energy,'매 턴 기본 스태미나 3을 회복합니다. 카드의 왼쪽 위 숫자만큼 소모합니다.')}>
             <div class="stamina-dial">${icon('energy')}<strong>${c.energy}<small>/3</small></strong></div><span>스태미나</span>
           </div>
-          <div class="fury" tabindex="0" ${tip('아드레날린 '+c.fury+'/5',furyText)}><span>${icon('ampoule')} 아드레날린</span><div>${Array.from({length:5},(_,i)=>`<i class="${i<c.fury?'filled':''}"></i>`).join('')}</div></div>
+          ${r.character==='katja'?`<div class="fury rifle-resource" tabindex="0" ${tip('조준 '+(c.p.s.aim||0)+'/6',D.status.aim[2])}>
+            <span>${icon('aimmark')} 조준 ${c.p.s.aim||0}/6</span><div>${Array.from({length:6},(_,i)=>`<i class="${i<(c.p.s.aim||0)?'filled':''}"></i>`).join('')}</div>
+            ${c.p.s.chamber?`<small>${icon('ammo')} 다음 타격 +${c.p.s.chamber}</small>`:''}</div>`:
+            `<div class="fury" tabindex="0" ${tip('아드레날린 '+c.fury+'/5',furyText)}><span>${icon('ampoule')} 아드레날린</span><div>${Array.from({length:5},(_,i)=>`<i class="${i<c.fury?'filled':''}"></i>`).join('')}</div></div>`}
         </aside>
         <div class="hand-wrap">
-          <div class="hand-header"><span>손패 <b>${n}장</b></span>
+          <div class="hand-header"><span ${tip('손패 최대 '+C.CAP+'장','손패가 가득 차면 추가 드로우는 중단되고 카드는 더미에 남습니다.')}>손패 <b>${n}/${C.CAP}장</b></span>
             <div id="battle-callout" class="battle-callout ${aim?'aim':''}">${safe(status)}${aim?'<kbd>Esc</kbd>':''}</div>
-            <div class="hand-nav" aria-label="손패 이동" hidden>${btn('이전','handPage',-1)}${btn('다음','handPage',1)}</div>
           </div>
-          <div class="hand-window" data-round="${c.turn}"><div class="hand" aria-label="현재 손패">${n?c.hand.map((v,i)=>cardHTML(v,
-            {action:'play',hand:true,run:r,i,selected:aim?.kind==='card'&&aim.value===v.key,unusable:C.usable(c,v)})).join(''):
-            '<p class="empty-hand">손패가 비어 있습니다</p>'}</div></div>
+          <div class="hand" aria-label="현재 손패">${n?c.hand.map((v,i)=>{
+            const card=C.card(v);
+            return `<div class="hand-slot">${cardHTML(v,{action:'play',hand:true,run:r,i,selected:aim?.kind==='card'&&aim.value===v.key,unusable:C.usable(c,v)})}
+              <span class="hand-label ${card.rarity} ${card.type}" aria-hidden="true"><b>${card.cost}</b><span>${safe(card.name)}</span></span></div>`;
+          }).join(''):'<p class="empty-hand">손패가 비어 있습니다</p>'}</div>
         </div>
         <aside class="end-controls">${piles(c)}${btn('턴 종료 <kbd>Space</kbd>','endTurn',undefined,{cls:'primary end-turn',
           tip:c.hand.some(v=>C.card(v).traits.includes('ethereal'))?tip('턴 종료','손패에 남은 휘발성 카드가 소멸합니다.'):undefined})}</aside>
@@ -342,13 +378,13 @@
     <div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${copy?`<p class="scene-copy">${copy}</p>`:''}</div></header>`;
   const sceneFrame=(r,type,content)=>`<main class="scene ${type}-screen">${backdrop(r.at?.art||'port','scene-back')}<div class="scene-inner">${content}</div></main>`;
   function tile(d,action,value,o={}) {
-    return `<button type="button" class="loot-tile ${d.tier?'tier-'+d.tier:''} ${o.cls||''}" ${act(action,value)} ${tip(d.name,d.description)} ${o.disabled?'disabled':''}>
+    return `<button type="button" class="loot-tile ${d.tier?'tier-'+d.tier:''} ${o.cls||''}" ${act(action,value)} ${gearTip(d)} ${o.disabled?'disabled':''}>
       <span class="loot-icon">${lootArt(d)}</span><span class="loot-text"><b>${d.name}</b><small>${d.description}</small></span>
       ${o.price===undefined?'':`<span class="price">${icon('coin')} ${o.price}</span>`}</button>`;
   }
-  const option=(label,desc,glyph,action,value,disabled=false)=>`<button type="button" class="option" ${act(action,value)} ${disabled?'disabled':''}>
-      <span class="option-icon">${icon(glyph)}</span><span><b>${label}</b><small>${desc}</small></span></button>`;
-  const matChip=(id,n=1)=>`<span class="mat-chip"><span>${itemArt(D.materials[id].art)}</span>${D.materials[id].name} ×${n}</span>`;
+  const option=(label,desc,glyph,action,value,disabled=false,art=null)=>`<button type="button" class="option" ${act(action,value)} ${disabled?'disabled':''}>
+      <span class="option-icon">${art?lootArt(art):icon(glyph)}</span><span><b>${label}</b><small>${desc}</small></span></button>`;
+  const matChip=(id,n=1)=>`<span class="mat-chip"><span>${lootArt(D.materials[id])}</span>${D.materials[id].name} ×${n}</span>`;
   function rewards(r) {
     const s=r.scene;
     const bossChoice=s.bossGear?.length&&!s.chosenBoss;
@@ -357,7 +393,7 @@
       ${!s.cardDone?`<div class="reward-label">덱에 넣을 카드를 한 장 고르세요.</div><div class="card-row">${s.cards.map(id=>previewCard(id,{action:'rewardCard',up:s.advance})).join('')}</div>`:''}
       ${s.cardDone&&bossChoice?`<div class="reward-label">2장에 가져갈 보스 유물을 하나 고르세요.</div><div class="loot-row boss-loot">${s.bossGear.map(id=>tile(D.relics[id],'bossGear',id)).join('')}</div>`:''}
       <div class="loot-row">${s.relic?tile(D.relics[s.relic],'rewardGear',s.relic):''}${s.item?tile(D.items[s.item],'rewardItem',s.item):''}</div>
-      ${s.advance&&s.cardDone&&!bossChoice?`<p class="reward-label">다음 장으로 이동할 때 잃은 체력의 75%를 회복합니다.${s.chosenBoss?` · ${D.relics[s.chosenBoss].name} 획득`:''}</p>`:''}
+      ${s.advance&&s.cardDone&&!bossChoice?`<p class="reward-label">다음 장으로 이동할 때 잃은 체력의 ${Math.round(R.transitionHeal(r)*100)}%를 회복합니다.${s.chosenBoss?` · ${D.relics[s.chosenBoss].name} 획득`:''}</p>`:''}
       <div class="scene-actions">
         ${!s.cardDone?btn('카드 건너뛰기','skipCard'):''}
         ${btn(s.advance?'2장 진입':s.boss?'실험 종료':'지도로 돌아가기','finishReward',undefined,{cls:'primary',icon:s.boss?'check':'map',disabled:!s.cardDone||!!bossChoice})}
@@ -378,7 +414,7 @@
         ${btn('지도로 돌아가기','leave',undefined,{icon:'map',cls:'primary'})}</div>`);
   }
   function rest(r) {
-    const n=Math.floor(r.maxHp*.30)+(r.relics.includes('tree')?8:0);
+    const n=Math.floor(r.maxHp*D.balance.restHeal)+(r.relics.includes('tree')?8:0);
     return sceneFrame(r,'rest',`${sceneHead(r.at.region,'안전 지대','연료통에 불씨만 남아 있다. 한 가지 작업을 끝낼 시간은 충분하다.','fire')}
       <div class="scene-choice">${r.scene.done?`<div class="result-note">${icon('check')} ${safe(r.scene.message)}</div>`:`<div class="options">
         ${option('휴식한다','체력 최대 '+n+' 회복','heart','restHeal',undefined,r.hp>=r.maxHp&&r.deck.some(c=>!c.up&&c.id!=='scar'))}
@@ -399,12 +435,17 @@
       tile(chestLoot(o),'chestClaim',i,{cls:'chest-'+o.kind})).join('')||'<div class="result-note">회수할 보급품이 없습니다.</div>'}</div>`:
       `<div class="chest-seal">${icon('supply')}${btn('상자 열기','chestOpen',undefined,{cls:'primary',icon:'lock'})}</div>`;
     return sceneFrame(r,'supply',`${sceneHead(r.at.region,'보급 상자',open?'회수할 보급품을 하나 선택하세요.':'보급 상자의 잠금이 아직 걸려 있습니다.','supply')}
-      <div class="scene-choice">${choices}<div class="scene-actions">${btn('지도로 돌아가기','leave',undefined,{icon:'map',cls:open?'primary':''})}</div></div>`);
+      <div class="scene-choice">${choices}<div class="scene-actions">${btn('지도로 돌아가기','leave',undefined,
+        {icon:'map',cls:open?'primary':'',disabled:r.campaign===2&&!open})}</div></div>`);
   }
   function event(r) {
     const s=r.scene,e=R.events[s.key],p=s.pending;
     const content=s.choice===null ?
-      e.choices.map(([title,desc,fx],i)=>option(title,desc,e.icon,'eventChoice',i,!R.eventAllowed(r,fx))).join('') :
+      e.choices.map(([title,desc,fx],i)=>{
+        const matches={mat:D.materials,trade:D.materials,item:D.items,needItem:D.items,needGear:D.relics};
+        const reward=fx.map(([op,id,gear])=>op==='make'?D.relics[gear]:matches[op]?.[id]).find(Boolean);
+        return option(title,desc,e.icon,'eventChoice',i,!R.eventAllowed(r,fx),reward);
+      }).join('') :
       p?.type==='upgrade' ? option('강화할 카드 선택','기본 효과와 강화 효과를 비교합니다.','edge','eventDeck','upgrade') :
       p?.type==='remove' ? option('제거할 카드 선택','선택한 카드가 이번 회차 덱에서 빠집니다.','exhaust','eventDeck','remove') :
       p?.type==='transform' ? option('변환할 카드 선택','한 장을 무작위 카드로 바꿉니다. 강화 상태는 초기화됩니다.','shuffle','eventDeck','transform') :
@@ -420,18 +461,18 @@
     const test=r.test,won=r.scene.won;
     return sceneFrame(r,'ending',`${sceneHead(test?'전투 훈련':'회차 기록',
       won?test?'훈련 성공':'루미아섬 생존':test?'훈련 종료':'실험 종료',
-      won?test?'설정한 전투에서 승리했습니다.':r.act===2?'오메가를 정지시키고 봉쇄구역을 빠져나왔습니다.':'위클라인을 제압하고 격리동을 빠져나왔습니다.':
-        (r.scene.name?safe(r.scene.name)+' 전투에서 쓰러졌습니다.':'재키가 쓰러졌습니다.'),won?'check':'skull')}
+      won?test?'설정한 전투에서 승리했습니다.':safe(r.scene.name||D.encounters[R.actInfo(r).boss].name)+' 제압을 마치고 생존했습니다.':
+        (r.scene.name?safe(r.scene.name)+' 전투에서 쓰러졌습니다.':R.character(r).name+' 쓰러짐'),won?'check':'skull')}
       ${!test?`<div class="end-stats"><span>방문 구역<b>${r.path.length+(r.completed||[]).reduce((n,a)=>n+a.path.length,0)} / ${r.act===2?R.STEPS+R.actInfo(r).steps:R.STEPS}</b></span><span>전투 승리<b>${r.stats.wins}</b></span><span>장비<b>${r.relics.length}</b></span><span>덱<b>${r.deck.length}장</b></span></div>
         <p class="run-seed">시드 <strong>${safe(r.seed)}</strong></p>`:''}
       <div class="scene-actions">${btn(test?'전투 다시 설정':'새 실험',test?'lab':'select',undefined,{icon:'edge',cls:'primary'})}${btn('타이틀로','home')}</div>`);
   }
-  function render(r,mode,saved,aim,saveError) {
-    if (mode) return title(saved,mode==='select');
+  function render(r,mode,saved,aim,saveError,selected) {
+    if (mode) return title(saved,mode==='select',selected);
     const scenes={map,combat:battle,reward:rewards,shop:shopScene,rest,supply,event,end:ending,testEnd:ending};
     return hud(r,saveError)+scenes[r.screen](r,aim);
   }
 
-  LS.view={safe,icon,tip,act,btn,iBtn,itemArt,cardHTML,updateCardConditions,previewCard,graph,render,tile,option,matChip,chestLoot,passive,furyText};
+  LS.view={safe,icon,tip,act,btn,iBtn,itemArt,lootArt,gearTip,cardHTML,updateCardConditions,previewCard,graph,render,tile,option,matChip,chestLoot,passive,furyText};
 })();
 
