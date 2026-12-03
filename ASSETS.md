@@ -62,6 +62,7 @@
 
 ## UI 개편
 
+- v0.4.1은 Mega Crit의 출시 트레일러와 Steam 스크린샷에서 적 머리 위 행동 예고, 체력 아래 상태 표시, 양쪽 카드 더미, 부채꼴 손패, 보상 카드·상점·지도 배치를 참고했습니다. 게임의 화면과 아이콘은 기존 루미아 스파이어의 자산과 스타일을 사용합니다. [출시 트레일러](https://www.youtube.com/watch?v=9SZUtyYSOjQ) · [공식 Steam 스크린샷](https://store.steampowered.com/app/646570/Slay_the_Spire/)
 - 전장과 손패의 시선 배치, 캐릭터에 붙는 상태 HUD, 카드 삽화와 효과의 위계, 장비 슬롯, 입력 피드백을 검토했습니다. [Slay the Spire](https://www.megacrit.com/press-kits/slay-the-spire/), [Darkest Dungeon II](https://www.darkestdungeon.com/darkest-dungeon-2/), [Hearthstone](https://hearthstone.blizzard.com/en-us/news/24244424), [Eternal Return](https://playeternalreturn.com/posts/news/2948), [Balatro](https://www.playbalatro.com/press-kit/).
 - [카드 바탕 질감](art/cardstock.webp)은 내장 ImageGen으로 생성했습니다.
 

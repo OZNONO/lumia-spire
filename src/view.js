@@ -91,22 +91,22 @@
       case 'buff': return `${def(a)} ${b} 획득`;
       case 'draw': return `카드 ${a}장 드로우`;
       case 'reload': return `재장전하고 조준 ${a} 획득`;
-      case 'focusHit': return `조준 ${a} 소모 후 추가 피해 ${b}`;
-      case 'focusPierce': return `조준 ${a} 소모 후 방어도를 무시하는 피해 ${b}`;
-      case 'discardHit': return `이번 턴 카드를 선택해 버렸다면 추가 피해 ${a}`;
+      case 'focusHit': return `조준 ${a} 소모 후 추가 타격 ${b} × 1`;
+      case 'focusPierce': return `조준 ${a} 소모 후 방어도를 무시하는 타격 ${b} × 1`;
+      case 'discardHit': return `이번 턴 카드를 선택해 버렸다면 추가 타격 ${a} × 1`;
       case 'toss': return '손패에서 카드 1장을 골라 버립니다';
       case 'fury': return `아드레날린 ${a} 획득`;
       case 'burst': return '출혈 즉시 발동 (중첩 유지)';
       case 'spread': return `출혈 중인 모든 적에게 출혈 +${a}`;
       case 'feed': return `대상의 출혈만큼 회복 (최대 ${a})`;
-      case 'bleedHit': return `피해 ${a}, 출혈 대상에게 피해 +${b}`;
-      case 'spendFuryHit': return `아드레날린이 ${a} 이상이면 ${a} 소모 후 추가 피해 ${b}`;
-      case 'combo': return `앞서 공격 카드를 ${a}장 이상 썼다면 추가 피해 ${b}`;
-      case 'turnCombo': return `이번 턴 앞서 카드를 ${a}장 이상 썼다면 추가 피해 ${b}`;
+      case 'bleedHit': return `피해 ${a}, 출혈 대상에게 타격당 피해 +${b}`;
+      case 'spendFuryHit': return `아드레날린이 ${a} 이상이면 ${a} 소모 후 추가 타격 ${b} × 1`;
+      case 'combo': return `이번 턴 앞서 공격 카드를 ${a}장 이상 썼다면 추가 타격 ${b} × 1`;
+      case 'turnCombo': return `이번 턴 앞서 카드를 ${a}장 이상 썼다면 추가 타격 ${b} × 1`;
       case 'guardCombo': return `이번 턴 앞서 카드를 ${a}장 이상 썼다면 방어도 ${b} 추가`;
-      case 'lowHit': return `피해 ${a}, 체력 절반 이하면 피해 +${b}`;
-      case 'blockHit': return `피해 ${a} + 현재 방어도`;
-      case 'ashHit': return `피해 ${a} + 소멸 카드당 ${b} (최대 ${b*5})`;
+      case 'lowHit': return `피해 ${a}, 체력 절반 이하면 타격당 피해 +${b}`;
+      case 'blockHit': return `피해 ${a}, 현재 방어도만큼 타격당 피해 증가`;
+      case 'ashHit': return `피해 ${a}, 소멸 카드당 타격 피해 +${b} (최대 ${b*5})`;
       case 'payHp': return `체력 ${a} 소모`;
       case 'energy': return `스태미나 +${a}`;
       case 'heal': return `체력 ${a} 회복`;
@@ -140,31 +140,43 @@
       ...new Set([...uses,...power]),
       ...(discard?['선택해 버릴 때 · '+discard.map(effectText).join(' · ')]:[]),
       ...v.traits.map(s=>D.traits[s].join(' · ')),
+      ...(v.type==='attack'?['힘과 약화는 타격마다 적용됩니다. 방어도와 회피도 타격마다 판정합니다. 추가 타격은 공격 카드 사용 횟수를 늘리지 않습니다.']:[]),
       ...(details.size?['']:[]),
       ...[...details].map(s=>s==='fury'?'아드레날린 · '+furyText:D.status[s]?.filter((_,i)=>i!==1).join(' · ')).filter(Boolean)
     ].join('\n');
   }
   const typeMarks={attack:'bladeMark',skill:'shellMark',power:'powerMark'};
+  const effectMarks={attack:'bladeMark',guard:'guard',heal:'heart',bleed:'bleed',cycle:'deck'};
   const rarityCuts={basic:0,common:1,rare:2,epic:3,curse:1};
   const traitIcons={ethereal:'hourglass',exhaust:'fire',retain:'lock',innate:'sun',unplayable:'lock'};
   function effectRow(row) {
-    return `<span class="effect-line ${row.tone?'effect-'+row.tone:''} ${row.formula?'has-formula':''}" data-delta="${row.delta||''}"><span>${row.label}</span>${row.value!==''?`<strong>${row.value}</strong>`:''}${row.tail?`<small>${row.tail}</small>`:''}</span>`;
+    const glyph=row.glyph||effectMarks[row.tone];
+    return `<span class="effect-line ${row.tone?'effect-'+row.tone:''}" data-delta="${row.delta||''}">${glyph?icon(glyph,'effect-glyph'):''}<span>${row.label}</span>${row.value!==''?`<strong>${row.value}</strong>`:''}${row.tail?`<small>${row.tail}</small>`:''}</span>`;
   }
-  function effectGroup(row,battle,v,uid) {
-    const state=M.state(row,battle,v,uid);
+  function effectGroup(row) {
+    const state=row.state||'';
     return `<span class="effect-group"${row.test?` data-condition="${row.index}"`:''} data-state="${state}"><span class="effect-trigger">${row.when}
-      ${row.test&&battle?`<b class="condition-badge">${M.stateText[state]}</b>`:''}</span>${effectRow(row)}</span>`;
+      ${state?`<b class="condition-badge">${row.gauge?row.gauge+' · ':''}${M.stateText[state]}</b>`:''}</span>${effectRow(row)}</span>`;
   }
   function cardBody(v,run,instance,uid,baseRows=M.rowsFor(v)) {
     const battle=run?.battle;
-    const live=battle?C.preview(run,instance,uid):null;
-    const rows=baseRows.map(row=>M.liveRow(row,battle,v,live));
-    const equipped=live?.fx.filter(f=>f.source&&f.to===live.target&&f.type==='fixed').reduce((n,f)=>n+f.n,0)||0;
-    const detail=live?.name&&(live.hits.length||live.damage||live.evaded)?
-      `<span class="target-preview">체력 −${live.damage}${live.blocked?' · 방어 '+live.blocked:''}${live.evaded?' · 회피 '+live.evaded:''}</span>`:
-      equipped?`<span class="target-preview">유물 고정 피해 +${equipped}</span>`:'';
+    const enemies=battle?C.active(battle):[];
+    const previewUid=uid||(enemies.length===1?enemies[0].uid:undefined);
+    const live=battle?C.preview(run,instance,previewUid,{potential:true}):null;
+    const needsMarkedTarget=!previewUid&&battle&&M.targetSensitive(v,battle);
+    const actual=previewUid&&battle&&(uid&&M.hasDamage(v)||v.effects.some(([op])=>op==='leech'||op==='feed'))?
+      C.preview(run,instance,previewUid):null;
+    const rows=baseRows.map(row=>M.liveRow(row,live,needsMarkedTarget,actual));
+    const total=live&&M.hasDamage(v)?
+      `<span class="damage-total" ${tip('현재 총 피해','방어도와 회피를 적용하기 전의 피해입니다.'+
+        (live.relicDamage?'\n유물 피해 '+live.relicDamage+' 포함.':'')+
+        (needsMarkedTarget?'\n대상을 가리키면 출혈 조건이 반영됩니다.':''))}>
+        ${icon('bladeMark')}<span>총 피해</span><b>${live.total}</b>${needsMarkedTarget?'<small>기본</small>':''}</span>`:'';
+    const detail=uid&&actual?.name&&!actual.variable?
+      `<span class="target-preview" aria-label="${safe(actual.name)} 예상 체력 감소">체력 −${actual.damage}${actual.blocked?' · 방어 '+actual.blocked:''}${actual.evaded?' · 회피 '+actual.evaded:''}</span>`:
+      live?.variable?'<span class="target-preview">버린 카드에 따라 변동</span>':'';
     return rows.filter(row=>!row.when).map(effectRow).join('')+
-      rows.filter(row=>row.when).map(row=>effectGroup(row,battle,v,uid)).join('')+detail;
+      rows.filter(row=>row.when).map(effectGroup).join('')+total+detail;
   }
   function updateCardConditions(node,run,instance,targetId) {
     const v=C.card(instance);
@@ -199,11 +211,16 @@
     const [name,glyph,effect]=D.status[s];
     return `<span tabindex="0" class="status st-${s}" ${tip(name+' '+n,effect)}>${icon(glyph)}<b>${n}</b></span>`;
   }
-  function unitHealth(u) {
+  function enemyToken(t) {
+    return `<span tabindex="0" class="status enemy-trait" data-enemy-trait="${t.id}" data-trait-state="${t.state}"
+      aria-label="${safe(t.label+' '+t.value)}" ${tip(t.label+' · '+t.value,t.description)}>
+      ${icon(t.icon)}<b>${t.value}</b></span>`;
+  }
+  function unitHealth(u,traits=[]) {
     return `<div class="unit-vitals">
       <div class="health-track" aria-label="체력 ${u.hp} / ${u.max}"><span style="--fill:${100*u.hp/u.max}%"></span><b>${u.hp}<small> / ${u.max}</small></b>
       ${u.block?`<i class="ward" tabindex="0" ${tip('방어도 '+u.block,'공격 피해를 흡수합니다. 자신의 다음 턴 시작 시 사라집니다.')}>${icon('guard')}${u.block}</i>`:''}</div>
-      <div class="status-row">${Object.entries(u.s).map(([s,n])=>tokenHTML(s,n)).join('')}</div>
+      <div class="status-row" aria-label="상태 효과와 고유 능력">${traits.map(enemyToken).join('')}${Object.entries(u.s).map(([s,n])=>tokenHTML(s,n)).join('')}</div>
     </div>`;
   }
   function hud(r,saveError) {
@@ -317,21 +334,20 @@
 
   function fighter(u,c,action,aim) {
     const player=u.uid==='p', data=player?{...D.characters[u.id||'jackie'],description:passive({character:u.id,campaign:c.legacy?1:2})}:C.enemyData(c,u.id);
-    const move=player?'':`<span class="intent" tabindex="0" ${tip(action.name,action.parts.join('\n'))}>
-      ${action.badges.map(([glyph,n])=>`<span data-intent="${glyph}">${icon(glyph==='edge'?'bladeMark':glyph==='guard'?'shellMark':glyph)}${n!==''?`<b>${n}</b>`:''}</span>`).join('')}</span>`;
+    const move=player?'':`<span class="intent" tabindex="0" aria-label="${safe(action.name+' '+action.parts.join(' '))}" ${tip(action.name,action.parts.join('\n'))}>
+      ${action.badges.map(([glyph,n,tone])=>`<span data-intent="${glyph}" class="${tone==='heavy'?'heavy':''}">${icon(glyph==='edge'?'bladeMark':glyph)}${n!==''?`<b>${n}</b>`:''}</span>`).join('')}</span>`;
     const selectable=!player&&u.hp>0;
     return `<div class="fighter ${player?'player':'enemy'} art-${data.art} ${u.hp?'':'dead'} ${selectable&&aim?'targetable':''}" data-unit="${u.uid}">
       ${move}<div class="fighter-shadow"></div>
       <${selectable?'button':'div'} class="actor" ${selectable?`type="button" ${act('target',u.uid)} data-target="${u.uid}" aria-label="${data.name} 공격 대상으로 선택"`:''} ${tip(data.name,data.description)}>
         <img src="art/${data.art}.webp" alt="" draggable="false">
       </${selectable?'button':'div'}>
-      <span class="unit-name">${data.name}</span>${unitHealth(u)}
+      <span class="unit-name">${data.name}</span>${unitHealth(u,player?[]:C.enemyTraits(c,u))}
     </div>`;
   }
-  function piles(c) {
-    const pile=(id,name,i)=>`<button type="button" class="pile pile-${id}" ${act('pile',id)} ${tip(name,id==='deck'?'상단 순서를 숨긴 드로우 더미를 확인합니다.':'더미에 있는 카드를 확인합니다.')}>
+  function pile(c,id,name,i) {
+    return `<button type="button" class="pile pile-${id}" ${act('pile',id)} ${tip(name,id==='deck'?'상단 순서를 숨긴 드로우 더미를 확인합니다.':'더미에 있는 카드를 확인합니다.')}>
       <span>${icon(i)}<b>${c[id].length}</b></span><small>${name}</small></button>`;
-    return `<div class="piles">${pile('deck','드로우','deck')}${pile('discard','버림','discard')}${pile('exhaust','소멸','exhaust')}</div>`;
   }
   function battle(r,aim) {
     const c=r.battle, enemies=C.active(c), moves=C.forecast(r), n=c.hand.length;
@@ -357,6 +373,7 @@
             <span>${icon('aimmark')} 조준 ${c.p.s.aim||0}/6</span><div>${Array.from({length:6},(_,i)=>`<i class="${i<(c.p.s.aim||0)?'filled':''}"></i>`).join('')}</div>
             ${c.p.s.chamber?`<small>${icon('ammo')} 다음 타격 +${c.p.s.chamber}</small>`:''}</div>`:
             `<div class="fury" tabindex="0" ${tip('아드레날린 '+c.fury+'/5',furyText)}><span>${icon('ampoule')} 아드레날린</span><div>${Array.from({length:5},(_,i)=>`<i class="${i<c.fury?'filled':''}"></i>`).join('')}</div></div>`}
+          ${pile(c,'deck','드로우','deck')}
         </aside>
         <div class="hand-wrap">
           <div class="hand-header"><span ${tip('손패 최대 '+C.CAP+'장','손패가 가득 차면 추가 드로우는 중단되고 카드는 더미에 남습니다.')}>손패 <b>${n}/${C.CAP}장</b></span>
@@ -368,7 +385,8 @@
               <span class="hand-label ${card.rarity} ${card.type}" aria-hidden="true"><b>${card.cost}</b><span>${safe(card.name)}</span></span></div>`;
           }).join(''):'<p class="empty-hand">손패가 비어 있습니다</p>'}</div>
         </div>
-        <aside class="end-controls">${piles(c)}${btn('턴 종료 <kbd>Space</kbd>','endTurn',undefined,{cls:'primary end-turn',
+        <aside class="end-controls"><div class="piles">${pile(c,'discard','버림','discard')}${pile(c,'exhaust','소멸','exhaust')}</div>
+          ${btn('턴 종료 <kbd>Space</kbd>','endTurn',undefined,{cls:'primary end-turn',
           tip:c.hand.some(v=>C.card(v).traits.includes('ethereal'))?tip('턴 종료','손패에 남은 휘발성 카드가 소멸합니다.'):undefined})}</aside>
       </section>
     </main>`;
@@ -390,7 +408,7 @@
     const bossChoice=s.bossGear?.length&&!s.chosenBoss;
     return sceneFrame(r,'reward',`${sceneHead(r.at.region,s.boss?safe(s.name)+' 제압':'전투 승리','',s.boss?'skull':'elite')}
       <div class="reward-summary">${s.credits?`<span>${icon('coin')} 크레딧 +${s.credits}</span>`:''}${s.healed?`<span>${icon('heart')} 체력 +${s.healed}</span>`:''}${s.material?matChip(s.material):''}</div>
-      ${!s.cardDone?`<div class="reward-label">덱에 넣을 카드를 한 장 고르세요.</div><div class="card-row">${s.cards.map(id=>previewCard(id,{action:'rewardCard',up:s.advance})).join('')}</div>`:''}
+      ${!s.cardDone?`<div class="reward-label">${icon('deck')} 카드 1장 선택</div><div class="card-row">${s.cards.map(id=>previewCard(id,{action:'rewardCard',up:s.advance})).join('')}</div>`:''}
       ${s.cardDone&&bossChoice?`<div class="reward-label">2장에 가져갈 보스 유물을 하나 고르세요.</div><div class="loot-row boss-loot">${s.bossGear.map(id=>tile(D.relics[id],'bossGear',id)).join('')}</div>`:''}
       <div class="loot-row">${s.relic?tile(D.relics[s.relic],'rewardGear',s.relic):''}${s.item?tile(D.items[s.item],'rewardItem',s.item):''}</div>
       ${s.advance&&s.cardDone&&!bossChoice?`<p class="reward-label">다음 장으로 이동할 때 잃은 체력의 ${Math.round(R.transitionHeal(r)*100)}%를 회복합니다.${s.chosenBoss?` · ${D.relics[s.chosenBoss].name} 획득`:''}</p>`:''}
@@ -414,10 +432,13 @@
         ${btn('지도로 돌아가기','leave',undefined,{icon:'map',cls:'primary'})}</div>`);
   }
   function rest(r) {
-    const n=Math.floor(r.maxHp*D.balance.restHeal)+(r.relics.includes('tree')?8:0);
+    const projected={...r};
+    R.healRun(projected,Math.floor(r.maxHp*D.balance.restHeal));
+    R.runHook(projected,'rest');
+    const n=projected.hp-r.hp;
     return sceneFrame(r,'rest',`${sceneHead(r.at.region,'안전 지대','연료통에 불씨만 남아 있다. 한 가지 작업을 끝낼 시간은 충분하다.','fire')}
       <div class="scene-choice">${r.scene.done?`<div class="result-note">${icon('check')} ${safe(r.scene.message)}</div>`:`<div class="options">
-        ${option('휴식한다','체력 최대 '+n+' 회복','heart','restHeal',undefined,r.hp>=r.maxHp&&r.deck.some(c=>!c.up&&c.id!=='scar'))}
+        ${option('휴식한다',n?'체력 '+n+' 회복 · '+r.hp+' → '+projected.hp:'체력이 가득 찼습니다.','heart','restHeal',undefined,r.hp>=r.maxHp&&r.deck.some(c=>!c.up&&c.id!=='scar'))}
         ${option('카드를 강화한다','선택한 카드 1장 강화','edge','restUpgrade',undefined,r.deck.every(c=>c.up||c.id==='scar'))}</div>`}
       <div class="scene-actions">${btn('지도로 돌아가기','leave',undefined,{icon:'map',cls:'primary',disabled:!r.scene.done})}</div></div>`);
   }

@@ -73,9 +73,9 @@
       move('분노의 앞발',['strike',15],['strength',1]),move('변이 외피',['block',12],['regen',3]),move('삼중 파쇄',['strike',6,3])]),
     katja:enemy('카티야',88,'katja','조준을 마치면 강한 연속 사격을 합니다. 회피 중에는 첫 타격을 무효화합니다.',[
       move('거리 벌리기',['dodge',1],['block',7]),move('연사',['strike',7,3]),move('정밀 사격',['strike',16],['vuln',1])],{ranged:true}),
-    yuki:enemy('유키',96,'yuki','가드와 단일 강타를 교대합니다. 매 턴 세 번째 공격 카드를 맞으면 방어도 6을 얻습니다.',[
+    yuki:enemy('유키',96,'yuki','가드와 단일 강타를 교대합니다. 플레이어의 턴에 세 번째 공격 카드를 사용하면 방어 태세를 취합니다.',[
       move('옷매무새 정돈',['block',14],['resist',1]),move('빗겨치기',['strike',13],['weak',1]),move('화무십일홍',['strike',21])],{react:6}),
-    omega:enemy('오메가',181,'omega','매 턴 세 번째 공격 카드 후 방어도 8. 체력 절반 이하에서 다음 턴부터 검사를 해제하고 새 패턴을 시작합니다.',[
+    omega:enemy('오메가',181,'omega','플레이어가 매 턴 세 번째 공격 카드를 사용한 후 방어도 8을 얻습니다. 체력 절반 이하에서 다음 턴부터 검사를 해제하고 새 패턴을 시작합니다.',[
       move('보안 개시',['block',14],['resist',1]),move('광학 조사',['strike',10],['vuln',1]),move('교차 사격',['strike',7,3]),move('보조 포탑 호출',['summon','turret'],['strength',1])],{
       ranged:true,react:8,phase:[
         move('검사 해제',['clean'],['block',9],['strength',2]),move('광역 소각',['strike',22]),

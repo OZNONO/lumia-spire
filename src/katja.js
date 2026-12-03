@@ -25,12 +25,12 @@
   function add(id,name,type,rarity,cost,art,effects,upgrade,more={}) {
     cards.push({id,name,type,rarity,cost,art,effects,upgrade,owner:'katja',ranged:type==='attack',traits:[],...more});
   }
-  add('kShot','기본 사격','attack','basic',1,'k-rifle',[h(7)],[h(10)]);
+  add('kShot','기본 사격','attack','basic',1,'k-rifle',[h(6)],[h(9)]);
   add('kCover','엄폐','skill','basic',1,'k-armor',[b(6)],[b(9)]);
   add('kAim','조준 사격','attack','basic',1,'k-scope',[h(5),aimShot(2,9,true),reload(1)],[h(7),aimShot(2,12,true),reload(1)]);
   add('kBack','접근 금지','skill','basic',1,'k-step',[b(8),reload(1)],[b(11),reload(2)]);
 
-  add('kSnap','속사','attack','common',0,'k-rifle',[h(4)],[h(6)]);
+  add('kSnap','속사','attack','common',0,'k-rifle',[h(3)],[h(5)]);
   add('kDouble','두 발 속사','attack','common',1,'k-shells',[h(5,2)],[h(6,2)]);
   add('kProbe','목표물 포착','skill','common',1,'k-lens',[a(2),d(1)],[a(3),d(1)]);
   add('kSwap','탄창 교환','skill','common',0,'k-loader',[toss(),reload(1),d(1)],[toss(),reload(2),d(1)]);
@@ -53,7 +53,7 @@
   add('kImpact','철갑탄','attack','rare',2,'k-ammo',[h(10),aimShot(2,15,true)],[h(13),aimShot(2,19,true)]);
   add('kLow','낮은 사선','attack','rare',1,'k-corridor',[h(5),['discardHit',7]],[h(7),['discardHit',9]]);
   add('kPro','정밀 조정','skill','rare',1,'k-scope',[a(3),g('edge',2)],[a(4),g('edge',3)],{traits:['retain']});
-  add('kDoubleMag','이중 탄창','skill','rare',1,'k-loader',[toss(),d(3),reload(1)],[toss(),d(4),reload(1)]);
+  add('kDoubleMag','이중 탄창','skill','rare',1,'k-loader',[toss(),d(2),reload(1)],[toss(),d(3),reload(1)]);
   add('kGather','버린 탄 회수','skill','rare',1,'k-shells',[['recover',1],b(5)],[['recover',1],b(7),a(1)]);
   add('kDry','불발탄','skill','rare',1,'k-ammo',[g('dodge',1),d(1)],[g('dodge',1),d(2)],
     {onDiscard:[e(1)],onDiscardUp:[e(1),a(1)]});
@@ -70,8 +70,8 @@
   add('kRake','제압 연사','attack','epic',2,'k-shells',[h(3,5)],[h(4,5)]);
   add('kFire','교차 사선','power','epic',1,'k-lines',[g('crossfire',1)],[g('crossfire',2)]);
   add('kOver','완전 엄폐','skill','epic',2,'k-armor',[b(14),g('dodge',2)],[b(18),g('dodge',2)],{traits:['exhaust']});
-  add('kSignal','사격 개시 신호','skill','epic',0,'k-radio',[a(2),e(1),d(2)],[a(3),e(1),d(3)],{traits:['exhaust','innate']});
-  add('kScope','장거리 관측','skill','epic',1,'k-scope',[a(5),g('edge',3)],[a(6),g('edge',4),b(4)]);
+  add('kSignal','사격 개시 신호','skill','epic',0,'k-radio',[a(2),d(2)],[a(3),e(1),d(2)],{traits:['exhaust','innate']});
+  add('kScope','장거리 관측','skill','epic',1,'k-scope',[a(3),g('edge',2)],[a(4),g('edge',3),b(4)]);
   add('kClose','막다른 길','attack','epic',1,'k-perch',[h(8),['discardHit',9],g('dodge',1)],[h(11),['discardHit',12],g('dodge',1)]);
   add('kReload','긴급 재장전','skill','epic',1,'k-loader',[toss(),reload(3),e(1),d(2)],[toss(),reload(4),e(1),d(3)],{traits:['exhaust']});
   add('kTerminal','마지막 탄환','attack','epic',1,'k-ammo',[h(12),aimShot(2,9,true)],[h(16),aimShot(2,12,true)],

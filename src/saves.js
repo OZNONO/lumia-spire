@@ -74,8 +74,10 @@
       if(!amount(b[k])) return false;
     }
     if(!Number.isInteger(b.openingDraw)||Math.abs(b.openingDraw)>50) return false;
+    for(const p of [b.healthPct,b.strikePct]) if(p!==undefined&&(!amount(p,200)||p<100)) return false;
     b.legacy=r.campaign===1;
     b.p.id=r.character;
+    for(const enemy of b.units) enemy.phase??=null;
     return true;
   }
 

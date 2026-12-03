@@ -2,7 +2,7 @@
 
 (() => {
   const D=LS.data;
-  D.version='v0.4.0';
+  D.version='v0.4.1';
   const move=(name,...effects)=>({name,effects});
 
   D.legacyActs=D.acts;
@@ -15,10 +15,15 @@
   ];
   D.balance={
     victoryHeal:[4,2], transitionHeal:.50, normalItem:[.28,.21], eliteItem:.45, eliteMaterial:[.60,.75],
-    earlyRelicCost:78, forgePremium:12, restHeal:.30
+    earlyRelicCost:78, forgePremium:12, restHeal:.30,
+    // 체력, 공격 기본 피해. 개체 보정은 배율 적용 전에 합산합니다.
+    combat:[
+      {early:[108,106],fight:[114,111],elite:[117,114],boss:[120,114]},
+      {fight:[118,116],elite:[123,119],boss:[126,120]}
+    ]
   };
   Object.assign(D.enemies.omega,{
-    hp:129,react:6,description:'한 턴에 세 번째 공격 카드를 맞으면 방어도 6을 얻습니다. 보조 포탑을 부르며 체력 절반 이후에는 사격의 속도가 빨라집니다.',
+    hp:129,react:6,description:'플레이어가 한 턴에 공격 카드를 3장 사용하면 방어도 6을 얻습니다. 보조 포탑을 부르며 체력 절반 이후에는 사격 패턴이 바뀝니다.',
     pattern:[
       move('출입 통제',['block',8],['strike',7]),move('광학 조사',['strike',11],['vuln',1]),
       move('교차 사격',['strike',6,3]),move('보조 포탑 호출',['summon','omegaRelay'])
@@ -39,7 +44,7 @@
     ],
     phase:[
       move('실험 한계 해제',['clean'],['strength',2],['summon','mutbat']),
-      move('변이 주사',['strike',7,3],['bleed',4]),move('검체 흡수',['heal',12],['regen',2],['strength',1]),
+      move('변이 주사',['strike',7,3],['bleed',4]),move('검체 흡수',['heal',10],['regen',2],['strength',1]),
       move('노출된 상처',['strike',13],['vuln',1],['weak',1]),move('폭주 절개',['strike',24])
     ]
   });

@@ -54,6 +54,7 @@
     for(const v of instances) {
       const node=cardSource(v.key);
       if(node) V.updateCardConditions(node,r,v,uid);
+      if(drag?.ghost&&v.key===drag.key) V.updateCardConditions(drag.ghost,r,v,uid);
     }
   }
   function commit(message='') {
@@ -324,7 +325,7 @@
         popup(layer,to,'defend','회피');
       } else {
         to?.animate([{filter:'brightness(1)'},{filter:'brightness(2.3) saturate(.6)',transform:'translateX(8px)'},{filter:'brightness(1)'}],{duration});
-        if (event.n>event.shield) popup(layer,to,'damage','−'+(event.n-event.shield));
+        if (event.hp) popup(layer,to,'damage','−'+event.hp);
         if (event.shield) popup(layer,to,'defend','방어 '+event.shield);
       }
     }
@@ -388,6 +389,10 @@
       locked=false;
       render();
       for(const id of new Set(effects.filter(f=>f.type==='gear').map(f=>f.id))) sparkle(game.querySelector('[data-relic="'+id+'"]'));
+      for(const event of effects.filter(f=>f.type==='trait')) {
+        const token=game.querySelector('[data-unit="'+event.to+'"] [data-enemy-trait="'+event.id+'"]');
+        sparkle(token);
+      }
       if (speed!=='skip') {
         const kept=r.battle?.turn===oldTurn ? previous : previous.filter(c=>C.card(c).traits.includes('retain'));
         deal(kept.map(c=>c.key));
@@ -748,6 +753,12 @@
   document.addEventListener('pointerout',e=>{
     const node=e.target.closest('.map-node');
     if(node&&!node.contains(e.relatedTarget)) inspectRoute(node,false);
+  });
+  document.addEventListener('focusin',e=>{
+    if(e.target.matches('.map-node:focus-visible')) inspectRoute(e.target,true);
+  });
+  document.addEventListener('focusout',e=>{
+    if(e.target.matches('.map-node')) inspectRoute(e.target,false);
   });
 
   function hideTip() {
