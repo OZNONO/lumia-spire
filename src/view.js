@@ -195,7 +195,7 @@
        ${tip(v.name,(o.unusable?o.unusable+'\n':'')+cardTip(v))} style="--hand-i:${o.i||0}">
       <span class="card-cost">${v.cost}</span>
       <span class="card-rarity" aria-label="${D.rarities[v.rarity]}">${cuts?'<i></i>'.repeat(cuts):'<i></i>'}</span>
-      <span class="card-art" style="--card-art:url('art/cards/${v.art}.webp')">
+      <span class="card-art" style="--card-art:url('art/cards/${v.owner==='katja'?'katja':'jackie'}/${v.id}.webp')">
         <span class="card-type">${icon(typeMarks[v.type])}${D.types[v.type]}</span>
       </span>
       <span class="card-face">

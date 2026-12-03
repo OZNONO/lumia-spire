@@ -21,7 +21,9 @@
 
 - `src/items.js`는 원작 13.2.0 공개 도감에서 확인한 46개 고유 아이템 코드, 한국어·영어 이름, 등급, 분류, 주요 능력치, 확인한 고유 효과와 직접 조합 재료의 스냅샷입니다. 카드 게임의 효과와 유물 등급은 게임 데이터에 따로 정의했습니다. 대표 예는 `203503` 오토-암즈, `301305` 성수, `301324` 구급상자, `401403` 포스 코어입니다. 공식 패치노트와 개발자 자료를 함께 대조했습니다. [공식 아이템 데이터 모델](https://developer.eternalreturn.io/static/media/OpenAPI_EN_20261119.html), [공식 소비품 패치노트](https://playeternalreturn.com/posts/news/2132?hl=ko-KR), [공식 조합 패치노트](https://playeternalreturn.com/posts/news/2364?hl=ko-KR), [공개 도감의 성수 항목](https://dak.gg/er/items/301305)
 - `art/icons/er-{코드}.png` 46개는 원작 아이콘입니다. 전술 강화 모듈을 포함한 42개는 공식 팬키트의 `02. Ingame_Image`에서 가져왔습니다. 바브드 블로섬 `203305`, 호크 아이 `205307`, 문스톤 `401301`, 가시 발판 `502201`은 DAK.GG 공개 도감이 제공하는 13.2.0 원본 파일입니다. [공식 팬키트](https://playeternalreturn.com/fankit) · [공개 아이템 도감](https://dak.gg/er/items)
-- `art/cards/k-*.webp` 12종은 렌즈, 코트, 조준 위치, 장비와 조명 등을 소재로 한 별도 생성 아틀라스에서 분리했습니다. 카티야의 잿빛 사신, 조준 사격, 접근 금지, 정밀 조준은 원작에서 출발해 선택 버리기, 사격 준비와 관통을 쓰는 카드 규칙으로 재해석했습니다. [카티야 공식 출시 패치노트](https://playeternalreturn.com/posts/news/1765?hl=ko-KR)
+- 카드 일러스트는 재키와 공용 카드의 `art/cards/jackie/<카드 ID>.webp`, 카티야 전용 카드의 `art/cards/katja/<카드 ID>.webp`에 저장합니다. 파일 이름은 대소문자를 포함해 카드 ID와 일치하며 기본 카드와 강화 카드가 같은 그림을 사용합니다. 기존 32장의 공용 그림은 이전 커밋에서 확인할 수 있습니다.
+- 새 합성에는 기존 전장과 카드 삽화, 기본 초상, 팬키트의 기술·장비·아이템 이미지를 사용했습니다. 카티야의 기술 소재 5종은 기존 `eternal-ascent/art/icons/katja-{e,q,r,t,w}.png`의 공식 팬키트 파일입니다. 연참, 전기톱 살인마, 조준 사격, 접근 금지 등은 원작의 무기와 동작을 참고했습니다. [공식 팬키트](https://playeternalreturn.com/fankit) · [재키 패치노트](https://playeternalreturn.com/posts/news/2828?hl=ko-KR) · [카티야 출시 패치노트](https://playeternalreturn.com/posts/news/1765?hl=ko-KR)
+- 공식 에셋을 넣은 카드는 91장입니다. 톱니 상처, 신호탄, 실험 후유증, 도탄, 불발탄은 기존 일러스트나 전장에 직접 그린 궤적, 신호, 표식 등을 더했습니다. 합성본에도 위 공개 배포 확인 항목의 사용 조건이 적용됩니다.
 
 ## 기존 eternal-ascent에서 재사용
 
@@ -36,7 +38,7 @@
 | 파일 | 게임에서의 용도 |
 | --- | --- |
 | `art/island.webp` | 루미아섬 탐사 지도 배경 |
-| `art/cards/*.webp` | 카드의 계열별 일러스트 8종 |
+| 초기 카드 아틀라스 | 기존 카드 일러스트 합성에 사용한 계열별 소재 8종 |
 | `art/hotel.webp`, `church.webp`, `archery.webp`, `pond.webp`, `warehouse.webp`, `uptown.webp` | 추가 지역 배경 6종 |
 
 ### 생성 프롬프트
@@ -78,7 +80,7 @@
 
 내장 ImageGen으로 생성한 아틀라스를 WebP로 분리했습니다.
 
-- 카드 삽화 12종은 `art/cards/`에 있습니다. 대상은 소멸 칼날, 신호탄, 봉합, 철선, 차폐판, 작업대, 갈고리, 주사기, 장갑, 회수 물자, 큰 칼날, 실험 기록입니다.
+- 당시 카드 삽화 12종 중 소멸 칼날, 신호탄, 봉합, 철선, 차폐판, 작업대, 갈고리, 주사기, 장갑, 회수 물자, 큰 칼날, 실험 기록을 카드 합성 소재로 재사용했습니다.
 - 중앙 통제실, 격리 연구동과 지하 전력망은 `art/control.webp`, `art/research.webp`, `art/tunnel.webp`에 있습니다.
 
 **카드 프롬프트**
