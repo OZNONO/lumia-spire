@@ -123,7 +123,7 @@ kbd {font:750 .78rem/1 ui-monospace,monospace;padding:2px 5px;border-radius:5px;
 .hero-art div {position:absolute;width:min(46vw,74vh);aspect-ratio:1;border:2px solid #e2b67d58;border-radius:50%;
   outline:1px solid #d8af6e5c;outline-offset:18px;box-shadow:inset 0 0 0 9px #141b17ac,inset 0 0 95px #101715}
 .hero-art img {position:absolute;width:min(62vw,93vh);max-width:none;right:-4%;bottom:-3%;
-  transform:rotate(-4deg);filter:drop-shadow(-15px 23px 22px #070d0bc7) saturate(.91);
+  filter:drop-shadow(-15px 23px 22px #070d0bc7);
   mask-image:linear-gradient(to top,transparent 0%,#000 24%),linear-gradient(to right,transparent 0%,#000 15%,#000 89%,transparent 100%);mask-composite:intersect}
 .main-actions {display:grid;justify-items:stretch;gap:11px;width:min(100%,285px);margin-top:23px}
 .title-btn {min-height:51px;justify-content:flex-start;text-align:left;padding-inline:17px;font-size:1.08rem}
@@ -213,8 +213,8 @@ kbd {font:750 .78rem/1 ui-monospace,monospace;padding:2px 5px;border-radius:5px;
 
 .battle-screen {display:grid;grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - var(--hud-h));min-height:560px;overflow:hidden}
 .arena {position:relative;isolation:isolate;background:#263a39;overflow:hidden}
-.arena-back {z-index:-3;background-position:50% 68%;filter:brightness(.85) saturate(.86)}
-.arena.night .arena-back {filter:brightness(.64) saturate(.83) hue-rotate(6deg)}
+.arena-back {z-index:-3;background-position:50% 68%;filter:brightness(.79) saturate(.73)}
+.arena.night .arena-back {filter:brightness(.62) saturate(.70) hue-rotate(6deg)}
 .arena::before {content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#0c1416b8,transparent 33%,transparent 68%,#0b1415e6)}
 .arena-caption {position:absolute;z-index:2;top:clamp(14px,3vh,33px);left:clamp(20px,3vw,55px);text-shadow:0 3px 7px #000,0 0 17px #000}
 .arena-caption>p:first-child {color:#ffc492;letter-spacing:.02em;font-size:.78rem;font-weight:800}
@@ -242,10 +242,14 @@ kbd {font:750 .78rem/1 ui-monospace,monospace;padding:2px 5px;border-radius:5px;
 .actor img {display:block;max-width:100%;width:auto;height:auto;max-height:100%;filter:drop-shadow(0 11px 9px #0009);pointer-events:none;
   object-fit:contain;object-position:50% 100%;transition:filter .16s}
 .actor:hover img {filter:drop-shadow(0 9px 10px #000b) brightness(1.16)}
-.player .actor img,.art-hyunwoo .actor img {height:100%;width:100%;object-fit:contain;mask-image:linear-gradient(0deg,transparent,black 23%),linear-gradient(90deg,transparent,black 13%,black 88%,transparent);mask-composite:intersect}
-.art-bat .actor img {align-self:center;max-height:85%;animation:float 3.4s ease-in-out infinite}
-.art-hen .actor img {max-height:64%}
-.art-dog .actor img,.art-drone .actor img {max-height:81%}
+.player .actor img,.enemy:is(.art-hyunwoo,.art-katja,.art-yuki) .actor img {width:auto;height:87%;
+  mask-image:linear-gradient(to top,transparent,#000 22%),linear-gradient(to right,transparent,#000 13%,#000 88%,transparent);
+  mask-composite:intersect}
+.enemy:is(.art-hen,.art-bat,.art-boar,.art-dog,.art-wolf,.art-bear,.art-mutant,.art-mutbat,.art-mutboar,.art-mutbear) .actor img {
+  width:min(89%,clamp(112px,13vw,190px));max-height:85%;mask-image:linear-gradient(to top,transparent,#000 23%)}
+.enemy:is(.art-bat,.art-mutbat) .actor img {align-self:center;animation:float 3.4s ease-in-out infinite}
+.enemy.art-omega .actor img {mask-image:linear-gradient(to top,transparent,#000 15%)}
+.enemy:is(.art-drone,.art-sentry,.art-turret) .actor img {width:min(83%,clamp(111px,12vw,174px));max-height:81%}
 .targetable .actor,.drag-target .enemy .actor {cursor:crosshair;background:#f1ab6320;outline:1px solid #ffcc8b99;outline-offset:-4px}
 .targetable .actor:hover,.targetable .actor:focus-visible,.drag-target .enemy .actor:hover {outline:2px solid #ffd5a1;outline-offset:-3px;background:#faaf6134}
 .fighter-shadow {position:absolute;z-index:-1;bottom:61px;width:85%;height:32px;background:#030a0ac9;filter:blur(12px);border-radius:50%}
@@ -703,7 +707,6 @@ button.card:not(.unusable):active {transform:translateY(1px) scale(.985);filter:
 .fighter.art-boar,.fighter.art-mutant {grid-template-rows:auto min(var(--sprite-h),60cqh) auto auto}
 .fighter.player {grid-template-rows:min(var(--sprite-h),60cqh) auto auto}
 .fighter.art-omega,.fighter.art-mutbear {--sprite-h:clamp(125px,36vh,400px)}
-.fighter.enemy.art-katja .actor img {scale:-1 1}
 .slot.gear.loot-flash {z-index:4}
 .btn {font-weight:650}
 #tooltip {font-weight:450}
