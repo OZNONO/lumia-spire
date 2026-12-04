@@ -268,31 +268,31 @@ kbd {font:750 .78rem/1 ui-monospace,monospace;padding:2px 5px;border-radius:5px;
   min-width:28px;height:28px;font:750 .9rem/1 "Bahnschrift",sans-serif;display:flex;align-items:center;gap:2px;box-shadow:inset 0 1px #7fbee4,0 2px 5px #000a}
 .ward .ico {width:15px;height:15px}
 .status-row {display:flex;justify-content:center;gap:4px;min-height:27px;padding-top:4px;flex-wrap:wrap}
-.status {--status-bg:#233831;--status-edge:#849b7a;--status-fg:#d9e6c9;display:inline-flex;gap:2px;align-items:center;justify-content:center;
-  height:23px;min-width:25px;padding:0 4px;border-radius:7px;border:1px solid var(--status-edge);background:var(--status-bg);
-  color:var(--status-fg);box-shadow:inset 0 -2px #0005,0 2px 4px #0009;font-size:.77rem}
-.status b {font-family:"Bahnschrift",sans-serif}
-.st-bleed,.st-rabid,.st-saw {--status-fg:#ffd0b8;--status-bg:#4d2222;--status-edge:#c66a5c}
-.st-weak,.st-vuln {--status-fg:#f2ccff;--status-bg:#442d4b;--status-edge:#b188bf}
-.st-dodge,.st-resist,.st-dex,.st-carry {--status-fg:#cef0fd;--status-bg:#214453;--status-edge:#7cb1c5}
-.st-strength,.st-temp,.st-edge,.st-charge {--status-fg:#ffe0a0;--status-bg:#51371e;--status-edge:#caa270}
-.enemy-trait {--status-fg:#ffe2ab;--status-bg:#443322;--status-edge:#d39b5f;gap:3px;padding-inline:5px;font-size:.72rem}
-.enemy-trait .ico {width:13px;height:13px}
+:where(.status,.intent>span) {--token-fg:#efe4cf;--token-bg:#393328;--token-edge:#a29471}
+[data-tone="attack"] {--token-fg:#ffe0a0;--token-bg:#51371e;--token-edge:#caa270}
+[data-tone="guard"] {--token-fg:#d1f4fd;--token-bg:#214453;--token-edge:#7cb1c5}
+[data-tone="ailment"] {--token-fg:#f2ccff;--token-bg:#442d4b;--token-edge:#b188bf}
+[data-tone="bleed"] {--token-fg:#ffd0b8;--token-bg:#4d2222;--token-edge:#c66a5c}
+[data-tone="heal"] {--token-fg:#dbf6cb;--token-bg:#2d4d39;--token-edge:#8fbb80}
+[data-tone="resource"] {--token-fg:#aff5e2;--token-bg:#1d473e;--token-edge:#73baaa}
+[data-tone="power"] {--token-fg:#e4defa;--token-bg:#3d364d;--token-edge:#afa1c7}
+.status {display:inline-flex;gap:2px;align-items:center;justify-content:center;
+  height:23px;min-width:25px;padding:0 4px;border-radius:7px;border:1px solid var(--token-edge);background:var(--token-bg);
+  color:var(--token-fg);box-shadow:inset 0 -2px #0005,0 2px 4px #0009;font-size:.77rem}
+.status .ico {width:15px;height:15px;stroke-width:1.85}
+.status b {font-family:Rajdhani,Pretendard,sans-serif;font-variant-numeric:tabular-nums}
+.status b small {margin-left:1px;font-family:Pretendard,sans-serif;font-size:.58rem}
+.enemy-trait {gap:3px;padding-inline:5px;font-size:.72rem}
 .enemy-trait b {font-family:Rajdhani,Pretendard,sans-serif;white-space:nowrap}
-.enemy-trait[data-trait-state=wait],.enemy-trait[data-trait-state=spent] {--status-fg:#dfc8a5;--status-bg:#2b2924;--status-edge:#8b7253}
-.enemy-trait[data-trait-state=active] {--status-fg:#ffe1ff;--status-bg:#522c4d;--status-edge:#cf91cc}
+.enemy-trait:is([data-trait-state=wait],[data-trait-state=spent]) {border-style:dashed}
+.enemy-trait[data-trait-state=active] {box-shadow:inset 0 0 0 1px var(--token-edge),0 2px 4px #0009}
 .enemy-trait.loot-flash {position:relative;z-index:3}
 .intent {position:relative;z-index:2;display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;min-height:31px;
   white-space:nowrap;margin-bottom:4px;padding:3px;border-radius:10px;background:#111819;border:1px solid #70614c;box-shadow:0 3px 8px #000b}
-.intent>span {--intent-bg:#2a3f39;--intent-fg:#dceabc;display:inline-flex;align-items:center;gap:3px;min-height:26px;
-  padding:2px 6px;background:var(--intent-bg);color:var(--intent-fg);border-radius:6px;box-shadow:inset 0 -2px #0005}
-.intent [data-intent="edge"] {--intent-fg:#ffe0bf;--intent-bg:#863d32}
-.intent [data-intent="edge"].heavy {--intent-bg:#763127;box-shadow:inset 0 0 0 1px #f1ac76,inset 0 -2px #0005}
-.intent :is([data-intent="guard"],[data-intent="resist"],[data-intent="leap"],[data-intent="counter"]) {--intent-fg:#d1f4fd;--intent-bg:#2b5263}
-.intent [data-intent="bleed"] {--intent-fg:#ffd0b8;--intent-bg:#563031}
-.intent :is([data-intent="vuln"],[data-intent="weak"]) {--intent-fg:#ffdaf2;--intent-bg:#573750}
-.intent :is([data-intent="heart"],[data-intent="regen"]) {--intent-fg:#d6f6c7;--intent-bg:#315643}
-.intent :is([data-intent="clock"],[data-intent="supply"],[data-intent="strength"]) {--intent-fg:#ffe1a2;--intent-bg:#564026}
+.intent>span {display:inline-flex;align-items:center;gap:3px;min-height:26px;
+  padding:2px 6px;background:var(--token-bg);color:var(--token-fg);border-radius:6px;box-shadow:inset 0 -2px #0005}
+.intent [data-intent="edge"] {--token-fg:#ffe0bf;--token-bg:#863d32}
+.intent [data-intent="edge"].heavy {--token-bg:#763127;box-shadow:inset 0 0 0 1px #f1ac76,inset 0 -2px #0005}
 .intent .ico {width:16px;height:16px}
 .intent b {font:700 .95rem/1 "Bahnschrift",sans-serif;font-variant-numeric:tabular-nums}
 .art-bat .intent {translate:0 calc(var(--sprite-h)*.22)}
@@ -320,12 +320,11 @@ kbd {font:750 .78rem/1 ui-monospace,monospace;padding:2px 5px;border-radius:5px;
 .stamina.empty .stamina-dial {filter:saturate(.5)}
 .fury {display:grid;justify-items:center;gap:7px;cursor:help}
 .fury>span {font-size:.74rem;white-space:nowrap;font-weight:800;color:#e9bdad}
-.fury .ico {color:#ec9173}
+.fury .ico {color:var(--token-fg)}
 .fury>div {display:flex;gap:5px}
 .fury i {width:9px;height:9px;rotate:45deg;border-radius:2px;background:#433936;border:1px solid #917169}
 .fury i.filled {background:#e98155;border-color:#ffcf9d;box-shadow:0 0 6px #f58152a1}
 .rifle-resource>span {color:#cbe8e7}
-.rifle-resource .ico {color:#82c9ce}
 .rifle-resource i.filled {background:#66acb1;border-color:#b4eced;box-shadow:0 0 6px #73c6d4a1}
 .rifle-resource small {font-size:.66rem;white-space:nowrap;color:#cbede8}
 .rifle-resource small .ico {width:12px;height:12px}
@@ -421,8 +420,9 @@ button.card:not(.unusable):active {transform:translateY(1px) scale(.985);filter:
 .card.unusable {filter:saturate(.63);cursor:default}
 .hand .card.unusable .card-cost {color:#ffd6c0;background:#562e2d;border-color:#d98a74}
 .hand .card.unusable .card-art {filter:brightness(.58)}
-.card-art {display:block;position:relative;height:46%;min-height:58px;flex:none;border:1px solid #160f0c;border-radius:8px 8px 3px 3px;
+.card-art {display:block;position:relative;flex:0 1 46%;min-height:34px;container:card-illustration / size;border:1px solid #160f0c;border-radius:8px 8px 3px 3px;
   background:#242525 var(--card-art) center 48% / cover;box-shadow:inset 0 -9px 16px #0003}
+.card-art:has(.card-art-readouts > *) {min-height:44px}
 .card-cost {position:absolute;top:7px;left:7px;z-index:2;display:grid;place-items:center;width:34px;height:34px;
   color:#ffe8b6;background:#251f1c;border:1px solid #e2b172;border-radius:50%;box-shadow:inset 0 0 0 2px #695038,0 3px 6px #000b;
   font:750 1.42rem/1 "Bahnschrift",sans-serif;font-variant-numeric:tabular-nums}
@@ -435,26 +435,32 @@ button.card:not(.unusable):active {transform:translateY(1px) scale(.985);filter:
 .card-type {position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:4px;padding:2px 9px 2px 5px;
   background:var(--type);border-radius:0 7px 0 2px;border:1px solid #fff4d83c;border-bottom:0;color:#fff5e1;font-size:.69rem;font-weight:800}
 .card-type .ico {width:13px;height:13px}
-.card-face {display:flex;flex:1;min-height:0;flex-direction:column;padding:3px 5px 2px;border:1px solid #281e16;border-top:0;border-radius:2px 2px 7px 7px;
+@container card-illustration (height < 46px) {
+  .card-art:not(:has(.card-art-readouts > *)) .card-type {left:auto;right:0;padding:0 5px;line-height:12px;border-radius:5px 0 2px 0}
+  .card-art:not(:has(.card-art-readouts > *)) .card-type .ico {width:10px;height:10px}
+}
+.card-face {display:flex;flex:1 0 auto;flex-direction:column;padding:3px 5px 2px;border:1px solid #281e16;border-top:0;border-radius:2px 2px 7px 7px;
   background:var(--paper) url("art/cardstock.webp") center / 240px auto;color:#27211c;box-shadow:inset 0 0 0 1px #fff9e3c7,inset 0 -2px #ba9e753e}
-.card-title {display:block;text-align:center;color:#25211c;line-height:1.13;letter-spacing:-.043em;margin:3px 0 4px;font-weight:900;
+.card-title {display:block;text-align:center;color:#25211c;line-height:1.13;letter-spacing:-.043em;margin:3px 0;font-weight:900;
   font-size:clamp(.92rem,1.27vw,1.18rem);word-break:keep-all}
 .card-title b {padding-left:2px;color:#276147}
 .card.upgraded .card-title {color:#315b41}
-.card-desc {min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px}
-.effect-line {display:flex;align-items:baseline;gap:4px;min-width:0;color:#342921;font-size:clamp(.77rem,1.01vw,.92rem);line-height:1.1;font-weight:750;word-break:keep-all}
+.card-desc {flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.effect-line {display:flex;align-items:baseline;gap:3px;min-width:0;color:#342921;font-size:clamp(.77rem,1.01vw,.92rem);line-height:1.1;font-weight:750;word-break:keep-all}
+.effect-line>span {min-width:0;overflow-wrap:anywhere}
 .effect-line strong {font:750 clamp(1.08rem,1.55vw,1.41rem)/1 "Bahnschrift",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .effect-line small {font-size:.72rem;white-space:nowrap}
 .effect-line.effect-attack strong {color:#8b301f}
 .effect-line.effect-guard strong {color:#245456}
 .effect-line.effect-heal strong {color:#2b6641}
 .effect-line.effect-bleed strong {color:#a33337}
-.effect-line.effect-fury strong {color:#8b510d}
-.effect-line.effect-power strong {color:#653b74}
+.effect-line.effect-resource strong {color:#225d50}
+.effect-line.effect-ailment strong {color:#653b74}
 .effect-line.effect-cycle strong {color:#375660}
-.effect-group {display:grid;gap:2px;min-width:0;padding:3px 4px 3px 5px;border-left:2px solid #af9367;border-radius:2px 5px 5px 2px;
+.effect-group {display:grid;gap:1px;min-width:0;padding:2px 3px 2px 4px;border-left:2px solid #af9367;border-radius:2px 5px 5px 2px;
   background:#cdb58e52}
 .effect-trigger {display:flex;align-items:center;justify-content:space-between;gap:2px;color:#574a3c;font-size:.675rem;font-weight:800;line-height:1.15;word-break:keep-all}
+.effect-trigger>span {min-width:0;overflow-wrap:anywhere}
 .effect-group .effect-line {font-size:clamp(.72rem,.91vw,.84rem)}
 .condition-badge {flex:none;padding:1px 3px;border-radius:4px;font-size:.61rem;white-space:nowrap;color:#433d34;background:#d6c5a9}
 .effect-group[data-state="ready"] {background:#b3c7a363;border-color:#487a56}
@@ -465,7 +471,7 @@ button.card:not(.unusable):active {transform:translateY(1px) scale(.985);filter:
 .effect-group[data-state="target"] .condition-badge {color:#5a3b13;background:#ead097}
 .card-foot {display:flex;min-height:12px;align-items:center;justify-content:space-between;gap:2px;margin-top:2px;color:#574839;text-align:left;font-size:.65rem;font-weight:850}
 .card-foot kbd {margin-left:auto;padding:0 3px;font:700 .65rem/1 "Bahnschrift",sans-serif;border-color:#b9a481;background:#d8c299;color:#503e2b}
-.card-tags {display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:4px;color:#f5e6ce;line-height:1.02;font-size:.63rem;font-weight:800}
+.card-tags {display:flex;flex:none;gap:2px 3px;justify-content:center;flex-wrap:wrap;margin-top:4px;color:#f5e6ce;line-height:1.02;font-size:.63rem;font-weight:800}
 .card-tags span {border-radius:5px;padding:2px 4px;background:#49493b;white-space:nowrap;box-shadow:inset 0 1px #f2e6d029}
 .card-tags [data-build="bleed"],.card-tags [data-build="blood"] {background:#792f30}
 .card-tags [data-build="fury"] {background:#74521e}
@@ -721,6 +727,7 @@ button.card:not(.unusable):active {transform:translateY(1px) scale(.985);filter:
 .btn {font-weight:650}
 #tooltip {font-weight:450}
 #tooltip strong {font-weight:700}
+.tip-effect-marks {display:inline-flex;gap:4px;margin-left:7px;vertical-align:middle;color:#f1ca89}
 .tip-gap {display:block;height:7px}
 .card-title {font-family:GmarketSans,Pretendard,sans-serif;font-weight:700;font-size:clamp(.86rem,1.2vw,1.10rem);letter-spacing:-.04em}
 .card-cost,.stamina strong,.health-track b,.intent b,.round-marker strong,.metric b,.pile b {font-family:Rajdhani,Pretendard,sans-serif}
@@ -734,28 +741,24 @@ button.card:not(.unusable):active {transform:translateY(1px) scale(.985);filter:
 .effect-attack .effect-glyph {color:#8b4935}
 .effect-guard .effect-glyph {color:#396775}
 .effect-heal .effect-glyph {color:#396b47}
+.effect-ailment .effect-glyph {color:#653b74}
 .effect-bleed .effect-glyph {color:#94393a}
+.effect-resource .effect-glyph {color:#225d50}
 .effect-cycle .effect-glyph {color:#4d6d72}
 .reward-label .ico {width:15px;height:15px;margin-right:4px}
 .effect-trigger {font-weight:600}
 .condition-badge {font-weight:650}
-.card-desc {justify-content:safe center}
-.card.dense-rules .card-art {height:36%}
-.card.dense-rules .effect-group {gap:1px;padding-block:2px}
-.card.dense-rules .card-desc {gap:1px}
-.card.dense-rules .effect-line strong {font-size:clamp(.92rem,1.35vw,1.24rem)}
-.card {--art-meter:46%}
-.card.dense-rules {--art-meter:36%}
-.damage-total,.target-preview {position:absolute;z-index:1;right:7px;display:flex;align-items:center;gap:4px;
-  white-space:nowrap;border-radius:5px;font-size:.66rem;font-weight:700;pointer-events:none;transform:translateY(-100%)}
-.damage-total {top:calc(var(--art-meter) + 2px);min-height:19px;padding:1px 5px;color:#ffe1ac;
+.card-art-readouts {position:absolute;z-index:1;right:1px;bottom:1px;max-width:calc(100% - 4px);display:flex;
+  flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none}
+.damage-total,.target-preview {display:flex;align-items:center;gap:4px;
+  border-radius:5px;font-size:.66rem;font-weight:700}
+.damage-total {min-height:19px;padding:1px 5px;white-space:nowrap;color:#ffe1ac;
   background:#30251f;border:1px solid #bd9165;box-shadow:0 2px 5px #0008}
 .damage-total .ico {width:11px;height:11px;flex:none}
 .damage-total b {font:700 1.02rem/.9 Rajdhani,Pretendard,sans-serif;color:#fff3da}
 .damage-total small {font-size:.57rem;color:#d9c9ab}
-.target-preview {top:calc(var(--art-meter) - 20px);max-width:calc(100% - 14px);min-height:17px;padding:1px 4px;
+.target-preview {max-width:100%;min-height:17px;padding:1px 4px;text-align:right;
   color:#f6e4da;background:#442b30;border:1px solid #bc8390;line-height:1.1}
-.card:not(:has(.damage-total)) .target-preview {top:calc(var(--art-meter) + 2px)}
 .card.curse {--frame:#8d7b94;--frame-dark:#352b3c;--frame-light:#cfb2d6;--type:#493953}
 .card-foot {min-height:15px;justify-content:start;flex-wrap:wrap;gap:3px}
 .trait-mark {display:inline-flex;align-items:center;gap:2px;padding:2px 4px;border-radius:4px;background:#ddcdb1;color:#4d3c2e;

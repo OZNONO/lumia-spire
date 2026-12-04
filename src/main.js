@@ -771,7 +771,8 @@
     if (lines.every(line=>!line)) {
       tooltip.innerHTML=''; tooltip.textContent=title;
     } else {
-      tooltip.innerHTML=`<strong>${safe(title)}</strong>${lines.map((s,i)=>s?`<div>${safe(s)}</div>`:i<lines.length-1?'<span class="tip-gap"></span>':'').join('')}`;
+      const marks=anchor.dataset.effectMarks?.split(' ').map(key=>icon(key)).join('');
+      tooltip.innerHTML=`<strong>${safe(title)}${marks?`<span class="tip-effect-marks">${marks}</span>`:''}</strong>${lines.map((s,i)=>s?`<div>${safe(s)}</div>`:i<lines.length-1?'<span class="tip-gap"></span>':'').join('')}`;
     }
     (dialog.open?dialog:document.body).append(tooltip);
     tipAnchor=anchor;

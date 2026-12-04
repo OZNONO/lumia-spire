@@ -318,17 +318,17 @@
         case 'bleed': badges.push(['bleed',a]); parts.push(name(c.p)+'에게 출혈 '+a+'.'); break;
         case 'weak': badges.push(['weak',a]); parts.push(name(c.p)+'에게 약화 '+a+'.'); break;
         case 'vuln': badges.push(['vuln',a]); parts.push(name(c.p)+'에게 취약 '+a+'.'); break;
-        case 'dodge': badges.push(['leap',a]); parts.push('회피 '+a+' 획득.'); break;
+        case 'dodge': badges.push(['dodge',a]); parts.push('회피 '+a+' 획득.'); break;
         case 'heal': badges.push(['heart',a]); parts.push('체력 최대 '+a+' 회복.'); break;
         case 'regen': badges.push(['regen',a]); parts.push('재생 '+a+' 획득. 이번 행동 후부터 회복.'); break;
         case 'strength': badges.push(['strength',a]); parts.push('힘 '+a+' 획득.'); break;
         case 'rally': badges.push(['strength',a]); parts.push('살아 있는 모든 적의 힘 '+a+'.'); break;
         case 'cover': badges.push(['guard',a]); parts.push('살아 있는 모든 적에게 방어도 '+a+'.'); break;
         case 'resist': badges.push(['resist',a]); parts.push('저항 '+a+' 획득.'); break;
-        case 'charge': badges.push(['clock','']); parts.push('다음 행동을 준비합니다.'); break;
+        case 'charge': badges.push(['charge','']); parts.push('다음 행동을 준비합니다.'); break;
         case 'counter': badges.push(['counter',a]); parts.push('다음 적 행동 이전까지 반격 '+a+'.'); break;
-        case 'clean': badges.push(['resist','']); parts.push('출혈, 약화, 취약을 제거합니다.'); break;
-        case 'summon': badges.push(['supply','']); parts.push(D.enemies[a].name+'을 소환합니다.'); break;
+        case 'clean': badges.push(['clean','']); parts.push('출혈, 약화, 취약을 제거합니다.'); break;
+        case 'summon': badges.push(['summon','']); parts.push(D.enemies[a].name+'을 소환합니다.'); break;
       }
     }
     return {name:action.name,badges,parts};
@@ -349,7 +349,7 @@
     const since=hit=>hit.turns?hit.turns+'턴 뒤':'이번 턴';
     if(data.react) {
       const count=Math.min(c.attacksTurn,REACTION_AT);
-      traits.push({id:'reaction',icon:'guard',label:'반응 방어',value:count+'/'+REACTION_AT,
+      traits.push({id:'reaction',icon:'reaction',label:'반응 방어',value:count+'/'+REACTION_AT,
         state:count===REACTION_AT?'spent':'ready',
         description:'플레이어가 한 턴에 공격 카드를 '+REACTION_AT+'장 사용하면 방어도 '+data.react+
           '을 얻습니다. 별도 대상이나 타격 횟수와 무관하며 턴마다 초기화됩니다.'});
@@ -357,7 +357,7 @@
     if(data.phase) {
       const state=u.phase!==null?'active':inTransition(u,data)?'ready':'wait';
       const label=u.id==='omega'?'사격 가속':u.id==='wick'?'위클라인 폭주':'2단계';
-      traits.push({id:'phase',icon:'powerMark',label,value:state==='active'?'활성':state==='ready'?'전환':'50%',state,
+      traits.push({id:'phase',icon:'phase',label,value:state==='active'?'활성':state==='ready'?'전환':'50%',state,
         description:'체력 절반 이하에서 다음 턴부터 2단계 공격 패턴으로 전환합니다. 전환 행동은 '+data.phase[0].name+'이며 전투 종료까지 2단계를 유지합니다.'});
     }
     const summon=[...data.pattern,...(data.phase||[])].flatMap(move=>move.effects).find(([op])=>op==='summon');
@@ -365,19 +365,19 @@
       const when=upcoming(u,data,['summon']);
       const count=active(c).filter(e=>e.id===summon[1]).length;
       const wait=u.phase===null&&data.phase?'2단계':'완료';
-      traits.push({id:'summon',icon:'supply',label:'증원',value:when?since(when):count?'활동 '+count:wait,
+      traits.push({id:'summon',icon:'summon',label:'증원',value:when?since(when):count?'활동 '+count:wait,
         state:when?.turns===0?'ready':count?'active':when?'ready':'wait',
         description:(when?since(when)+' '+enemyData(c,when.effect[1]).name+' 소환이 예정되어 있습니다.':
           '현재 패턴 이후 예정된 증원이 없습니다.')+(count?' 현재 증원 대상 '+count+'기 활동 중.':'')});
     }
     const patterns=[
-      ['support','strength','협동 강화',['rally','cover']],
+      ['support','support','협동 강화',['rally','cover']],
       ['regrowth','regen','재생 패턴',['heal','regen']],
       ['force','strength','성장 패턴',['strength']],
       ['counter','counter','반격 태세',['counter']],
       ['resist','resist','저항 태세',['resist']],
-      ['evade','leap','회피 태세',['dodge']],
-      ['charge','clock','공격 준비',['charge']]
+      ['evade','dodge','회피 태세',['dodge']],
+      ['charge','charge','공격 준비',['charge']]
     ];
     const limit=data.phase?1:2;
     let shown=0;

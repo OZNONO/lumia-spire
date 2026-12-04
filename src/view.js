@@ -16,11 +16,33 @@
     hack:'M4 20l4-4m-4-1 5 5M7 17l9-12 5-2-2 5-11 10M3 7l5 4m-2-7 5 4',
     guard:'M12 3l8 3v6c0 4.7-4 7.5-8 9-4-1.5-8-4.3-8-9V6l8-3z M8.5 12l2.4 2.4 4.8-5',
     bleed:'M12 2c4 6 7 9.4 7 13a7 7 0 1 1-14 0c0-3.6 3-7 7-13z M8.2 15.5c0 1.6 1 2.8 2.7 3.4',
-    weak:'M4 8l8 6 8-6M4 14l8 6 8-6',
-    vuln:'M4 5l8 6 8-6M4 11l8 6 8-6M12 17v4',
+    weak:'M20 3l-2 7-3 2-1-3-4 1 2-4 8-3z M9 13l2 2-4 4-2-2 4-4z M3 15l6 6m2-10 2 2',
+    vuln:'M12 3l8 3v6c0 4-3.3 7-8 9-4.7-2-8-5-8-9V6z M13 4l-3 6 5 2-4 4 1 5',
+    dexterity:'M11 5h6v7l4 3v4H8l-2-3 5-3V5z M8 8H2l3 4h4M7 15H3',
+    dodge:'M2 6h7c4.5 0 5 12 11 12h2m-4-4 4 4-4 4M16 3l5 5m0-5-5 5',
+    tempStrength:'M11 2 4 11h4v5h6v-5h4l-7-9zM3 20h15m2-5 2 2-2 2',
+    spikes:'M2 19h20M3 19 5 7l4 7 3-11 3 11 4-7 2 12',
+    idleSaw:'M12 4a8 8 0 1 1-7.2 4.5M3 3v6h6m3-1v8m-4-4h8',
+    bloodRage:'M12 3 9 8m-2 3c-2 3-3 5-1.5 7.5 2.3 4 9.9 4 12.6-.3C20 14 16 9 12 3z M3 14h5l2-3 3 6 2-3h6',
+    salvageGuard:'M3 20h18M4 17l3-4 4 4m0 0 4-6 4 6M15 4h6m-3-3v6',
+    adrenaline:'M2 13h5l3-8 4 14 3-6h5',
+    prepareFury:'M3 6h16v12H3z M19 9h3v6h-3M6 12h3l2-3 2 6 2-3h2',
+    cover:'M3 5v14h5 M6 5h15v14H11m7-10-3 3 3 3',
+    sharpen:'M4 20l5-5m-6 1 5 5M8 15 17 5l3-1-1 4-9 9M5 3v6M2 6h6',
+    charge:'M3 6l6 6-6 6m6-12 6 6-6 6m6-12 6 6-6 6',
+    station:'M5 8h14v7H5zM3 15h18M12 4v4m-2 3h4m-2 4v5m-6 0h12',
+    magazine:'M8 5h9v11l-9 3V5z M12 8v7m8-5v9m-8 3 8-3 M4 4v12',
+    sentryPost:'M3 9h18v7H3z M8 9l2-5h4l2 5M10 12h4v2h-4zm2 4v5',
+    crossfire:'M3 4l17 16m-5 0h5v-5M3 20 20 4m-5 0h5v5',
+    pierce:'M11 3v6m0 6v6M4 12h16m-4-4 4 4-4 4',
+    reaction:'M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z M13 6l-4 6h4l-2 5',
+    phase:'M5 19h4V13H5zm5 0h4V8h-4zm5 0h4V3h-4z',
+    summon:'M3 8h8v8H3z M8 4h12v12m-3-3 3 3 3-3M5 20h10',
+    support:'M4 19v-9m4 4H4m8 5V5m4 4h-4m8 10v-9m-4 4h4',
+    clean:'M5 7l6-4 8 8-7 7zM5 7l-2 5 9 8h8M13 6l4 4',
     leap:'M3 10l10-6-4 6h7l-9 5H3m8 1h5l5-4m-7 8h5',
     regen:'M4 12a8 8 0 1 1 2 5.3M4 7v5h5 M12 8v8m-4-4h8',
-    resist:'M12 3l8 3v6c0 4.7-4 7.5-8 9-4-1.5-8-4.3-8-9V6z M8 12h8m-4-4v8',
+    resist:'M8 3h8l5 5v8l-5 5H8l-5-5V8z M7 15l8-8m-6 11 9-9',
     strength:'M3 16l4-4 3 2 4-7 6 1 1 5-3 5H7zM7 12l1-4',
     counter:'M3 7h11a5 5 0 0 1 0 10h-3 M7 3 3 7l4 4m8 2-4 4 4 4',
     saw:'M3 16L16 3l1 4 4 1-3 3 1 3-4 1-1 4-4-1-3 3z M6 16l2 2',
@@ -63,7 +85,7 @@
     rifle:'weapon-rifle',blood:'material-blood',core:'material-core',tree:'material-tree',meteorite:'material-meteorite',mithril:'material-mithril'};
   const consumableMarks={plate:'capsule',cola:'colaCan',coffee:'bread',mine:'mine',serum:'syringe',cake:'cakeSlice'};
   const safe = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const icon = (id,cls='') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]||paths.event}"/></svg>`;
+  const icon = (id,cls='') => `<svg class="ico ${cls}" data-glyph="${safe(id)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]||paths.event}"/></svg>`;
   const itemArt = (id,cls='') => assetIcons[id] ? `<img class="item-art ${cls}" src="art/icons/${assetIcons[id]}.png" alt="" draggable="false">` : icon(id,cls);
   const lootArt = d => d.original?.icon?
     `<img class="item-art" src="art/icons/${d.original.icon}.png" alt="" draggable="false">`:
@@ -75,7 +97,14 @@
       item.stats.slice(0,4).join(' · '),item.unique.join(' · '),
       item.recipe.length?'원작 조합 · '+item.recipe.map(([,name])=>name).join(' + '):''].filter(Boolean).join('\n');
   };
-  const gearTip = (d,extra='')=>tip(d.name,[d.description,extra,originalNote(d)].filter(Boolean).join('\n\n'));
+  const gearEffectMarks={block:'guard',draw:'deck',openingDraw:'deck',energy:'energy',openingEnergy:'energy',
+    heal:'heart',runHeal:'heart',maxHp:'heart',extraBleed:'bleed',fury:'adrenaline',true:'bladeMark',trueAll:'bladeMark',clean:'clean'};
+  const gearTip = (d,extra='')=>{
+    const effects=Array.isArray(d.effects)?d.effects:Object.values(d.effects||{}).flat();
+    const marks=new Set(effects.map(([op,s])=>['buff','give','giveAll'].includes(op)?M.statusUI(s).glyph:gearEffectMarks[op]).filter(Boolean));
+    return tip(d.name,[d.description,extra,originalNote(d)].filter(Boolean).join('\n\n'))+
+      (marks.size?` data-effect-marks="${[...marks].join(' ')}"`:'');
+  };
   const tip = (title,body) => `data-tip="${safe(title+'\n'+body)}" aria-describedby="tooltip"`;
   const act = (name,value) => `data-action="${name}"${value===undefined?'':` data-value="${safe(value)}"`}`;
   const btn = (label,action,value,options={}) => `<button type="button" class="btn ${options.cls||''}" ${act(action,value)} ${options.tip||''} ${options.pressed===undefined?'':`aria-pressed="${options.pressed}"`} ${options.disabled?'disabled':''}>${options.icon?icon(options.icon):''}${label}</button>`;
@@ -148,17 +177,17 @@
   const typeMarks={attack:'bladeMark',skill:'shellMark',power:'powerMark'};
   const effectMarks={attack:'bladeMark',guard:'guard',heal:'heart',bleed:'bleed',cycle:'deck'};
   const rarityCuts={basic:0,common:1,rare:2,epic:3,curse:1};
-  const traitIcons={ethereal:'hourglass',exhaust:'fire',retain:'lock',innate:'sun',unplayable:'lock'};
+  const traitIcons={ethereal:'hourglass',exhaust:'fire',retain:'lock',innate:'sun',unplayable:'x'};
   function effectRow(row) {
     const glyph=row.glyph||effectMarks[row.tone];
     return `<span class="effect-line ${row.tone?'effect-'+row.tone:''}" data-delta="${row.delta||''}">${glyph?icon(glyph,'effect-glyph'):''}<span>${row.label}</span>${row.value!==''?`<strong>${row.value}</strong>`:''}${row.tail?`<small>${row.tail}</small>`:''}</span>`;
   }
   function effectGroup(row) {
     const state=row.state||'';
-    return `<span class="effect-group"${row.test?` data-condition="${row.index}"`:''} data-state="${state}"><span class="effect-trigger">${row.when}
+    return `<span class="effect-group"${row.test?` data-condition="${row.index}"`:''} data-state="${state}"><span class="effect-trigger"><span>${row.when}</span>
       ${state?`<b class="condition-badge">${row.gauge?row.gauge+' · ':''}${M.stateText[state]}</b>`:''}</span>${effectRow(row)}</span>`;
   }
-  function cardBody(v,run,instance,uid,baseRows=M.rowsFor(v)) {
+  function cardContents(v,run,instance,uid) {
     const battle=run?.battle;
     const enemies=battle?C.active(battle):[];
     const previewUid=uid||(enemies.length===1?enemies[0].uid:undefined);
@@ -166,7 +195,7 @@
     const needsMarkedTarget=!previewUid&&battle&&M.targetSensitive(v,battle);
     const actual=previewUid&&battle&&(uid&&M.hasDamage(v)||v.effects.some(([op])=>op==='leech'||op==='feed'))?
       C.preview(run,instance,previewUid):null;
-    const rows=baseRows.map(row=>M.liveRow(row,live,needsMarkedTarget,actual));
+    const rows=M.rowsFor(v).map(row=>M.liveRow(row,live,needsMarkedTarget,actual));
     const total=live&&M.hasDamage(v)?
       `<span class="damage-total" ${tip('현재 총 피해','방어도와 회피를 적용하기 전의 피해입니다.'+
         (live.relicDamage?'\n유물 피해 '+live.relicDamage+' 포함.':'')+
@@ -175,12 +204,15 @@
     const detail=uid&&actual?.name&&!actual.variable?
       `<span class="target-preview" aria-label="${safe(actual.name)} 예상 체력 감소">체력 −${actual.damage}${actual.blocked?' · 방어 '+actual.blocked:''}${actual.evaded?' · 회피 '+actual.evaded:''}</span>`:
       live?.variable?'<span class="target-preview">버린 카드에 따라 변동</span>':'';
-    return rows.filter(row=>!row.when).map(effectRow).join('')+
-      rows.filter(row=>row.when).map(effectGroup).join('')+total+detail;
+    return {
+      effects:rows.filter(row=>!row.when).map(effectRow).join('')+rows.filter(row=>row.when).map(effectGroup).join(''),
+      forecast:detail+total
+    };
   }
   function updateCardConditions(node,run,instance,targetId) {
-    const v=C.card(instance);
-    node.querySelector('.card-desc').innerHTML=cardBody(v,run,instance,targetId);
+    const {effects,forecast}=cardContents(C.card(instance),run,instance,targetId);
+    node.querySelector('.card-desc').innerHTML=effects;
+    node.querySelector('.card-art-readouts').innerHTML=forecast;
   }
   function cardHTML(instance,o={}) {
     const v=C.card(instance);
@@ -189,30 +221,39 @@
     const ability=v.traits.map(id=>`<span class="trait-mark trait-${id}" ${tip(...D.traits[id])}>${icon(traitIcons[id])}${D.traits[id][0]}</span>`).join('');
     const cuts=rarityCuts[v.rarity];
     const tags=o.hand?[]:M.buildTags(v);
-    const rules=M.rowsFor(v);
-    const dense=rules.reduce((lines,row)=>lines+(row.when?2:1),0)>=5;
-    return `<${tag} class="card ${v.type} ${v.rarity} ${dense?'dense-rules':''} ${instance.up?'upgraded':''} ${o.unusable?'unusable':''} ${o.selected?'selected':''}" ${attrs} ${v.traits.includes('ethereal')?'data-ethereal':''}
+    const {effects,forecast}=cardContents(v,o.run,instance);
+    return `<${tag} class="card ${v.type} ${v.rarity} ${instance.up?'upgraded':''} ${o.unusable?'unusable':''} ${o.selected?'selected':''}" ${attrs} ${v.traits.includes('ethereal')?'data-ethereal':''}
        ${tip(v.name,(o.unusable?o.unusable+'\n':'')+cardTip(v))} style="--hand-i:${o.i||0}">
       <span class="card-cost">${v.cost}</span>
       <span class="card-rarity" aria-label="${D.rarities[v.rarity]}">${cuts?'<i></i>'.repeat(cuts):'<i></i>'}</span>
       <span class="card-art" style="--card-art:url('art/cards/${v.owner==='katja'?'katja':'jackie'}/${v.id}.webp')">
         <span class="card-type">${icon(typeMarks[v.type])}${D.types[v.type]}</span>
+        <span class="card-art-readouts">${forecast}</span>
       </span>
       <span class="card-face">
         <span class="card-title">${D.cards[v.id].name}${instance.up?'<b>+</b>':''}</span>
-        <span class="card-desc">${cardBody(v,o.run,instance,undefined,rules)}</span>
+        <span class="card-desc">${effects}</span>
         ${ability||o.hand?`<span class="card-foot">${ability}${o.hand?`<kbd>${(o.i+1)%10}</kbd>`:''}</span>`:''}
       </span>
       ${tags.length?`<span class="card-tags">${tags.map(tag=>`<span data-build="${tag}">${M.tags[tag]}</span>`).join('')}</span>`:''}
     </${tag}>`;
   }
   const previewCard=(id,o={})=>cardHTML({id,up:!!o.up,key:id},o);
-  function tokenHTML(s,n) {
-    const [name,glyph,effect]=D.status[s];
-    return `<span tabindex="0" class="status st-${s}" ${tip(name+' '+n,effect)}>${icon(glyph)}<b>${n}</b></span>`;
+  function tokenHTML(s,n,player) {
+    const [name,,effect]=D.status[s];
+    const {tone,glyph}=M.statusUI(s);
+    const duration=s==='weak'||s==='vuln';
+    const label=name+' '+n+(duration?'턴':'');
+    const description=s==='counter'&&!player?'다음 자기 행동 전까지, 받는 첫 공격 타격 후 공격자에게 중첩만큼 고정 피해를 주고 사라집니다.':
+      s==='vuln'?effect.replace('재키가','플레이어가'):effect;
+    return `<span tabindex="0" class="status st-${s}" data-tone="${tone}" aria-label="${safe(label)}" ${tip(label,description)}>${icon(glyph)}<b>${n}${duration?'<small>턴</small>':''}</b></span>`;
   }
+  const intentTones={edge:'attack',guard:'guard',bleed:'bleed',weak:'ailment',vuln:'ailment',dodge:'guard',heart:'heal',
+    regen:'heal',strength:'attack',resist:'guard',charge:'attack',counter:'guard',clean:'heal',summon:'power'};
+  const traitTones={reaction:'guard',phase:'power',summon:'power',support:'power',regrowth:'heal',
+    force:'attack',counter:'guard',resist:'guard',evade:'guard',charge:'attack'};
   function enemyToken(t) {
-    return `<span tabindex="0" class="status enemy-trait" data-enemy-trait="${t.id}" data-trait-state="${t.state}"
+    return `<span tabindex="0" class="status enemy-trait" data-enemy-trait="${t.id}" data-trait-state="${t.state}" data-tone="${traitTones[t.id]}"
       aria-label="${safe(t.label+' '+t.value)}" ${tip(t.label+' · '+t.value,t.description)}>
       ${icon(t.icon)}<b>${t.value}</b></span>`;
   }
@@ -220,7 +261,7 @@
     return `<div class="unit-vitals">
       <div class="health-track" aria-label="체력 ${u.hp} / ${u.max}"><span style="--fill:${100*u.hp/u.max}%"></span><b>${u.hp}<small> / ${u.max}</small></b>
       ${u.block?`<i class="ward" tabindex="0" ${tip('방어도 '+u.block,'공격 피해를 흡수합니다. 자신의 다음 턴 시작 시 사라집니다.')}>${icon('guard')}${u.block}</i>`:''}</div>
-      <div class="status-row" aria-label="상태 효과와 고유 능력">${traits.map(enemyToken).join('')}${Object.entries(u.s).map(([s,n])=>tokenHTML(s,n)).join('')}</div>
+      <div class="status-row" aria-label="상태 효과와 고유 능력">${traits.map(enemyToken).join('')}${Object.entries(u.s).map(([s,n])=>tokenHTML(s,n,u.uid==='p')).join('')}</div>
     </div>`;
   }
   function hud(r,saveError) {
@@ -335,7 +376,7 @@
   function fighter(u,c,action,aim) {
     const player=u.uid==='p', data=player?{...D.characters[u.id||'jackie'],description:passive({character:u.id,campaign:c.legacy?1:2})}:C.enemyData(c,u.id);
     const move=player?'':`<span class="intent" tabindex="0" aria-label="${safe(action.name+' '+action.parts.join(' '))}" ${tip(action.name,action.parts.join('\n'))}>
-      ${action.badges.map(([glyph,n,tone])=>`<span data-intent="${glyph}" class="${tone==='heavy'?'heavy':''}">${icon(glyph==='edge'?'bladeMark':glyph)}${n!==''?`<b>${n}</b>`:''}</span>`).join('')}</span>`;
+      ${action.badges.map(([glyph,n,tone])=>`<span data-intent="${glyph}" data-tone="${intentTones[glyph]||'power'}" class="${tone==='heavy'?'heavy':''}">${icon(glyph==='edge'?'bladeMark':glyph)}${n!==''?`<b>${n}</b>`:''}</span>`).join('')}</span>`;
     const selectable=!player&&u.hp>0;
     return `<div class="fighter ${player?'player':'enemy'} art-${data.art} ${u.hp?'':'dead'} ${selectable&&aim?'targetable':''}" data-unit="${u.uid}">
       ${move}<div class="fighter-shadow"></div>
@@ -369,10 +410,10 @@
           <div class="stamina ${c.energy===0?'empty':''}" tabindex="0" ${tip('스태미나 '+c.energy,'매 턴 기본 스태미나 3을 회복합니다. 카드의 왼쪽 위 숫자만큼 소모합니다.')}>
             <div class="stamina-dial">${icon('energy')}<strong>${c.energy}<small>/3</small></strong></div><span>스태미나</span>
           </div>
-          ${r.character==='katja'?`<div class="fury rifle-resource" tabindex="0" ${tip('조준 '+(c.p.s.aim||0)+'/6',D.status.aim[2])}>
-            <span>${icon('aimmark')} 조준 ${c.p.s.aim||0}/6</span><div>${Array.from({length:6},(_,i)=>`<i class="${i<(c.p.s.aim||0)?'filled':''}"></i>`).join('')}</div>
-            ${c.p.s.chamber?`<small>${icon('ammo')} 다음 타격 +${c.p.s.chamber}</small>`:''}</div>`:
-            `<div class="fury" tabindex="0" ${tip('아드레날린 '+c.fury+'/5',furyText)}><span>${icon('ampoule')} 아드레날린</span><div>${Array.from({length:5},(_,i)=>`<i class="${i<c.fury?'filled':''}"></i>`).join('')}</div></div>`}
+          ${r.character==='katja'?`<div class="fury rifle-resource" data-tone="resource" tabindex="0" ${tip('조준 '+(c.p.s.aim||0)+'/6',D.status.aim[2])}>
+            <span>${icon(M.statusUI('aim').glyph)} 조준 ${c.p.s.aim||0}/6</span><div>${Array.from({length:6},(_,i)=>`<i class="${i<(c.p.s.aim||0)?'filled':''}"></i>`).join('')}</div>
+            ${c.p.s.chamber?`<small>${icon(M.statusUI('chamber').glyph)} 다음 타격 +${c.p.s.chamber}</small>`:''}</div>`:
+            `<div class="fury" data-tone="resource" tabindex="0" ${tip('아드레날린 '+c.fury+'/5',furyText)}><span>${icon('adrenaline')} 아드레날린</span><div>${Array.from({length:5},(_,i)=>`<i class="${i<c.fury?'filled':''}"></i>`).join('')}</div></div>`}
           ${pile(c,'deck','드로우','deck')}
         </aside>
         <div class="hand-wrap">
